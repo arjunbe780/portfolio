@@ -84,9 +84,11 @@ export function ResumeModal({
               TYPESCRIPT
             </p>
             <p className="mt-1.5 text-xs text-slate-400">
-              {PORTFOLIO_PROFILE.location} (Open to{" "}
-              {PORTFOLIO_PROFILE.availabilityLocations.join(", ")}) •{" "}
+              {PORTFOLIO_PROFILE.location} (Open to Coimbatore &amp; Remote) •{" "}
               {PORTFOLIO_PROFILE.phone} • {PORTFOLIO_PROFILE.email}
+            </p>
+            <p className="mt-1 font-mono text-[11px] text-cyan-300/80">
+              linkedin.com/in/arjunan-e-364ba4325 • github.com/arjunbe780
             </p>
           </div>
 

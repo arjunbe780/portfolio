@@ -46,13 +46,13 @@ export const PORTFOLIO_PROFILE = {
   email: "arjunbe619@gmail.com",
   phone: "+91-7845768504",
   phoneHref: "tel:+917845768504",
-  linkedin: "https://www.linkedin.com/",
-  github: "https://github.com/",
+  linkedin: "https://www.linkedin.com/in/arjunan-e-364ba4325",
+  github: "https://github.com/arjunbe780",
   experienceYears: "4+ Years",
   summaryPrimary:
-    "Frontend & Cross-Platform Mobile Developer with 4+ years of software engineering experience building and shipping production web and mobile applications. I specialize in architecting clean, modular interfaces with React.js, React Native, Angular, and TypeScript, and bridging the gap between frontend and backend by integrating and debugging Node.js, Python, and Laravel REST APIs.",
+    "Frontend & Cross-Platform Mobile Developer with 4+ years of software engineering experience building and shipping production web and mobile applications. I specialize in architecting clean, modular interfaces with React.js, React Native, Angular, and TypeScript, and bridging frontend systems with Node.js, Python, and Laravel REST APIs.",
   summarySecondary:
-    "Over the past four years, I have delivered end-to-end applications across FinTech & Accounting, Field-Service & Logistics, Consumer Platforms, and Sports Tech — including Razorpay payment gateway integrations, real-time field technician tracking, and automated invoicing workflows.",
+    "Over the past four years, I have delivered end-to-end applications across FinTech & Accounting, Field-Service & Logistics, Consumer Platforms, and Sports Tech — including Razorpay payment gateway integrations, real-time field technician tracking, and automated digital invoicing workflows.",
   targetRoles: [
     "Frontend Developer (React.js / Angular)",
     "React Native Developer",
@@ -64,12 +64,12 @@ export const TELEMETRY_STATS = [
   {
     code: "EXP_LVL",
     value: "4+ YRS",
-    label: "Production Engineering",
+    label: "Software Engineering",
   },
   {
     code: "DEPLOYED",
-    value: "5+ APPS",
-    label: "Web & Mobile Suites",
+    value: "7 APPS",
+    label: "Production Web & Mobile",
   },
   {
     code: "DOMAINS",
@@ -88,13 +88,13 @@ export const CORE_DOMAINS = [
     code: "SECTOR_01",
     title: "FinTech & Accounting",
     description:
-      "Enterprise general ledger workflows, high-accuracy financial payload integration, and automated invoicing systems.",
+      "Enterprise general ledger workflows, modular financial reporting interfaces, and high-accuracy API payload validation.",
   },
   {
     code: "SECTOR_02",
     title: "Field-Service & Logistics",
     description:
-      "Real-time technician & engineer tracking, dispatch sync, inventory flows, and delivery scheduling on mobile.",
+      "Real-time technician & engineer tracking, dispatch sync, inventory scheduling, and automated in-app digital invoicing.",
   },
   {
     code: "SECTOR_03",
@@ -196,8 +196,8 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     overview:
       "A cloud-based enterprise accounting and general ledger software platform designed for complex financial workflows.",
     contributions: [
-      "Engineered modular, reusable front-end components in React.js for core accounting and reporting screens.",
-      "Integrated complex financial workflows with Python backend REST APIs, debugging API payloads and data-flow edge cases to maintain high transaction accuracy.",
+      "Architected reusable React.js & TypeScript modules for enterprise general-ledger and financial reporting workflows.",
+      "Integrated and debugged Python REST API payloads to eliminate data-flow edge cases and maintain transaction accuracy.",
     ],
   },
   {
@@ -214,9 +214,8 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     overview:
       "A dual-sided consumer and vendor parenting platform available across mobile and web.",
     contributions: [
-      "Built both the consumer mobile app and partner management interfaces using React Native and React.js.",
-      "Integrated the Razorpay payment gateway to support secure in-app bookings, subscriptions, and payment tracking.",
-      "Collaborated on Node.js and MongoDB REST APIs to ensure seamless data sync between partners and end users.",
+      "Delivered a dual-sided consumer mobile app (React Native) and vendor management portal (React.js) synced via Node.js & MongoDB.",
+      "Implemented end-to-end Razorpay payment gateway workflows for secure in-app bookings, subscriptions, and payment-status tracking.",
     ],
   },
   {
@@ -233,8 +232,8 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     overview:
       "Production mobile applications built for field operations — Vitaraka for gas distribution logistics and ATS for field-service management.",
     contributions: [
-      "Developed real-time mobile workflows for inventory management, delivery scheduling, and service request handling.",
-      "Built live engineer/field-staff tracking and automated digital invoice generation directly within the React Native apps.",
+      "Shipped production React Native apps for gas distribution (Vitaraka) and field-service operations (ATS) across Android & iOS.",
+      "Engineered real-time engineer tracking, inventory/delivery scheduling, and automated in-app digital invoicing backed by Node.js & MySQL.",
     ],
   },
   {
@@ -251,7 +250,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     overview:
       "A cross-platform mobile and web field-service platform connecting dispatch teams with on-site technicians.",
     contributions: [
-      "Built and maintained core mobile workflows in React Native and web dashboard features in React.js.",
+      "Owned core React Native technician workflows and companion React.js dispatch dashboard views.",
       "Integrated Laravel backend REST APIs to keep job status updates, technician schedules, and service logs synchronized.",
     ],
   },
@@ -269,7 +268,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     overview:
       "A web platform for live match scoring, tournament management, and organizer administration.",
     contributions: [
-      "Built real-time cricket scoring interfaces and tournament organizer admin dashboards using Angular.",
+      "Built live cricket scoring interfaces and tournament organizer admin dashboards in Angular.",
       "Integrated online payment workflows and RESTful Node.js/MySQL backend services.",
     ],
   },
@@ -285,8 +284,8 @@ export const WORK_EXPERIENCE: ExperienceItem[] = [
     period: "June 2026 – Present",
     current: true,
     highlights: [
-      "Developing front-end features for REVREX using React.js and integrating Python backend REST APIs.",
-      "Debugging backend API issues to keep financial data flows reliable and collaborating in Agile/Scrum sprints via Git and Jira.",
+      "Architecting React.js front-end modules for REVREX and integrating Python backend REST APIs.",
+      "Debugging backend API payload issues to keep financial data flows reliable while collaborating in Agile/Scrum sprints via Git and Jira.",
     ],
     tags: ["React.js", "TypeScript", "Python REST APIs", "Git", "Jira"],
   },
@@ -298,7 +297,7 @@ export const WORK_EXPERIENCE: ExperienceItem[] = [
     location: "Chennai",
     period: "November 2025 – May 2026",
     highlights: [
-      "Built and maintained mobile and web features for Adsum using React Native, React.js, and Laravel REST APIs.",
+      "Owned mobile and web features for Adsum using React Native, React.js, and Laravel REST APIs to keep dispatch and field teams synchronized.",
     ],
     tags: ["React Native", "React.js", "Laravel REST APIs"],
   },
@@ -310,8 +309,8 @@ export const WORK_EXPERIENCE: ExperienceItem[] = [
     location: "Chennai",
     period: "February 2022 – November 2025",
     highlights: [
-      "Architected and delivered multiple production apps (KiddeBudde, Vitaraka, ATS, and 22 Yards) across React Native, React.js, and Angular.",
-      "Integrated Razorpay payment gateways, built real-time field tracking and invoicing modules, and troubleshot Node.js, MySQL, and MongoDB APIs using AI-assisted workflows.",
+      "Architected and delivered 5 production apps (KiddeBudde, KiddeBudde Partner, Vitaraka, ATS, and 22 Yards) across React Native, React.js, and Angular.",
+      "Integrated Razorpay payment gateways, built real-time field tracking and automated invoicing modules, and debugged Node.js, MySQL, and MongoDB APIs using AI-assisted workflows.",
     ],
     tags: [
       "React Native",

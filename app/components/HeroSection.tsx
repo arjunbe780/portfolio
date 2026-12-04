@@ -23,7 +23,7 @@ export function HeroSection({
             <StatusPulse label="AVAILABLE FOR NEW ROLES" />
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-slate-300">
               <span className="text-cyan-400">LOC //</span>
-              {PORTFOLIO_PROFILE.location} (Chennai, Coimbatore &amp; Remote)
+              {PORTFOLIO_PROFILE.location} • Open to Coimbatore &amp; Remote
             </span>
           </div>
 
@@ -44,9 +44,13 @@ export function HeroSection({
           </div>
 
           <p className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-[17px]">
-            4+ years architecting modular, high-precision web and cross-platform
-            mobile apps—bridging frontend craft in React.js, React Native &amp;
-            Angular with Node.js, Python, and Laravel REST APIs.
+            4+ years shipping production web and cross-platform mobile apps in{" "}
+            <strong className="font-semibold text-white">
+              React.js, React Native, Angular &amp; TypeScript
+            </strong>
+            —from FinTech ledgers and Razorpay checkouts to live
+            field-technician tracking, backed by hands-on Node.js, Python &amp;
+            Laravel API debugging.
           </p>
 
           {/* Primary Actions */}
