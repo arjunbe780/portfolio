@@ -1,15 +1,15 @@
 "use client";
 
-import {
-  PORTFOLIO_PROFILE,
-  TELEMETRY_STATS,
-} from "../data/portfolio";
+import { PORTFOLIO_PROFILE, TELEMETRY_STATS } from "../data/portfolio";
 import { CornerReticles, StatusPulse } from "./HudPrimitives";
+import { TiltCard } from "./TiltCard";
 
 export function HeroSection({
   onCopy,
+  high3D = true,
 }: {
   onCopy: (label: string, value: string) => void;
+  high3D?: boolean;
 }) {
   return (
     <section
@@ -109,9 +109,12 @@ export function HeroSection({
           </div>
         </div>
 
-        {/* Right Futuristic Telemetry Console */}
+        {/* Right 3D Interactive Telemetry Console */}
         <div className="lg:col-span-5">
-          <div className="hud-panel animate-float-slow relative overflow-hidden rounded-2xl p-6">
+          <TiltCard
+            high3D={high3D}
+            className="animate-float-slow overflow-hidden rounded-2xl p-6"
+          >
             <CornerReticles size="md" />
             {/* Animated subtle scan beam */}
             <div
@@ -119,67 +122,69 @@ export function HeroSection({
               className="animate-scan-beam pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-transparent via-cyan-400/10 to-transparent"
             />
 
-            {/* Console Header */}
-            <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-3.5">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff]" />
-                <span className="font-mono text-[11px] tracking-[0.2em] text-cyan-300">
-                  OPERATOR TELEMETRY
+            <div className="relative z-10">
+              {/* Console Header */}
+              <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-3.5">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff]" />
+                  <span className="font-mono text-[11px] tracking-[0.2em] text-cyan-300">
+                    OPERATOR TELEMETRY
+                  </span>
+                </div>
+                <span className="rounded border border-cyan-400/20 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] text-cyan-200">
+                  WEBGL: ACTIVE
                 </span>
               </div>
-              <span className="rounded border border-cyan-400/20 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] text-cyan-200">
-                SYNC: LIVE
-              </span>
-            </div>
 
-            {/* 2x2 Telemetry Grid */}
-            <div className="grid grid-cols-2 gap-3">
-              {TELEMETRY_STATS.map((stat) => (
-                <div
-                  key={stat.code}
-                  className="rounded-xl border border-white/10 bg-[#050a14]/80 p-3.5 transition hover:border-cyan-400/35"
-                >
-                  <div className="font-mono text-[10px] tracking-widest text-slate-500">
-                    {stat.code}
-                  </div>
-                  <div className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-white">
-                    {stat.value}
-                  </div>
-                  <div className="mt-1 text-[11px] leading-snug text-slate-400">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Active Capabilities Strip */}
-            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] p-4">
-              <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] tracking-widest text-slate-400">
-                <span>CORE DEPLOYMENT TARGETS</span>
-                <span className="text-emerald-300">WEB • ANDROID • iOS</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  "React.js",
-                  "React Native",
-                  "Angular",
-                  "TypeScript",
-                  "Redux",
-                  "Razorpay",
-                  "Node.js",
-                  "Python",
-                  "Laravel",
-                ].map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-md border border-cyan-400/20 bg-cyan-950/30 px-2 py-0.5 font-mono text-[11px] text-cyan-200"
+              {/* 2x2 3D Pop-Out Telemetry Grid */}
+              <div className="tilt-depth-md grid grid-cols-2 gap-3">
+                {TELEMETRY_STATS.map((stat) => (
+                  <div
+                    key={stat.code}
+                    className="rounded-xl border border-white/10 bg-[#050a14]/80 p-3.5 transition hover:border-cyan-400/35"
                   >
-                    {chip}
-                  </span>
+                    <div className="font-mono text-[10px] tracking-widest text-slate-500">
+                      {stat.code}
+                    </div>
+                    <div className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-white">
+                      {stat.value}
+                    </div>
+                    <div className="mt-1 text-[11px] leading-snug text-slate-400">
+                      {stat.label}
+                    </div>
+                  </div>
                 ))}
               </div>
+
+              {/* Active Capabilities Strip */}
+              <div className="tilt-depth-sm mt-5 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] tracking-widest text-slate-400">
+                  <span>CORE DEPLOYMENT TARGETS</span>
+                  <span className="text-emerald-300">WEB • ANDROID • iOS</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    "React.js",
+                    "React Native",
+                    "Angular",
+                    "TypeScript",
+                    "Redux",
+                    "Razorpay",
+                    "Node.js",
+                    "Python",
+                    "Laravel",
+                  ].map((chip) => (
+                    <span
+                      key={chip}
+                      className="skill-pill rounded-md border border-cyan-400/20 bg-cyan-950/30 px-2 py-0.5 font-mono text-[11px] text-cyan-200"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
+          </TiltCard>
         </div>
       </div>
     </section>

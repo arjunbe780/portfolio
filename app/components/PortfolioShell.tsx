@@ -10,10 +10,13 @@ import { FuturisticBackdrop } from "./FuturisticBackdrop";
 import { HeroSection } from "./HeroSection";
 import { HudNavbar } from "./HudNavbar";
 import { ProjectsSection } from "./ProjectsSection";
+import { ResumeModal } from "./ResumeModal";
 import { TechStackSection } from "./TechStackSection";
 
 export function PortfolioShell() {
   const [commandOpen, setCommandOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const [high3D, setHigh3D] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
   const handleCopy = useCallback(async (label: string, value: string) => {
@@ -24,6 +27,16 @@ export function PortfolioShell() {
       setToast(`${label}: ${value}`);
     }
   }, []);
+
+  const handleToggle3D = useCallback(() => {
+    const next = !high3D;
+    setHigh3D(next);
+    setToast(
+      next
+        ? "3D Perspective & WebGL Parallax: High"
+        : "3D Perspective & WebGL Parallax: Subtle",
+    );
+  }, [high3D]);
 
   useEffect(() => {
     if (!toast) return;
@@ -44,16 +57,21 @@ export function PortfolioShell() {
 
   return (
     <div className="relative min-h-screen font-sans text-slate-100">
-      <FuturisticBackdrop />
-      <HudNavbar onOpenCommand={() => setCommandOpen(true)} />
+      <FuturisticBackdrop high3D={high3D} />
+      <HudNavbar
+        onOpenCommand={() => setCommandOpen(true)}
+        onOpenResume={() => setResumeOpen(true)}
+        high3D={high3D}
+        onToggle3D={handleToggle3D}
+      />
 
       <main>
-        <HeroSection onCopy={handleCopy} />
-        <AboutSection />
-        <TechStackSection />
-        <ProjectsSection />
-        <ExperienceSection />
-        <ContactSection onCopy={handleCopy} />
+        <HeroSection onCopy={handleCopy} high3D={high3D} />
+        <AboutSection high3D={high3D} />
+        <TechStackSection high3D={high3D} />
+        <ProjectsSection high3D={high3D} />
+        <ExperienceSection high3D={high3D} />
+        <ContactSection onCopy={handleCopy} high3D={high3D} />
       </main>
 
       <footer className="border-t border-white/10 bg-[#03060b]/90 py-8">
@@ -81,7 +99,9 @@ export function PortfolioShell() {
         onCopy={handleCopy}
       />
 
-      {/* Clipboard Feedback Toast */}
+      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+
+      {/* Clipboard & 3D FX Toast */}
       {toast ? (
         <div
           role="status"

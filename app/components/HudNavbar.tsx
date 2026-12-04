@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { StatusPulse } from "./HudPrimitives";
 
 const NAV_ITEMS = [
   { label: "About", href: "#about", code: "01" },
@@ -11,7 +10,17 @@ const NAV_ITEMS = [
   { label: "Contact", href: "#contact", code: "05" },
 ];
 
-export function HudNavbar({ onOpenCommand }: { onOpenCommand: () => void }) {
+export function HudNavbar({
+  onOpenCommand,
+  onOpenResume,
+  high3D,
+  onToggle3D,
+}: {
+  onOpenCommand: () => void;
+  onOpenResume: () => void;
+  high3D: boolean;
+  onToggle3D: () => void;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -36,7 +45,7 @@ export function HudNavbar({ onOpenCommand }: { onOpenCommand: () => void }) {
           href="#top"
           className="group flex items-center gap-3 focus:outline-none"
         >
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-400/35 bg-cyan-950/40 font-mono text-xs font-semibold text-cyan-300 shadow-[0_0_20px_rgba(0,240,255,0.16)] transition group-hover:border-cyan-300 group-hover:shadow-[0_0_24px_rgba(0,240,255,0.35)]">
+          <span className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-400/35 bg-cyan-950/40 font-mono text-xs font-semibold text-cyan-300 shadow-[0_0_20px_rgba(0,240,255,0.16)] transition group-hover:scale-105 group-hover:border-cyan-300 group-hover:shadow-[0_0_24px_rgba(0,240,255,0.35)]">
             AE
             <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-cyan-400" />
           </span>
@@ -45,7 +54,7 @@ export function HudNavbar({ onOpenCommand }: { onOpenCommand: () => void }) {
               ARJUNAN E
             </span>
             <span className="font-mono text-[10px] tracking-[0.2em] text-cyan-300/75">
-              SYS // FE_MOBILE
+              SYS // 3D.HUD
             </span>
           </div>
         </a>
@@ -70,28 +79,54 @@ export function HudNavbar({ onOpenCommand }: { onOpenCommand: () => void }) {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
-          <div className="hidden lg:block">
-            <StatusPulse label="OPEN TO ROLES" />
-          </div>
+        <div className="flex items-center gap-2">
+          {/* 3D Intensity Toggle */}
+          <button
+            type="button"
+            onClick={onToggle3D}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-900/75 px-2.5 py-1.5 font-mono text-[11px] text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-200"
+            title="Toggle 3D WebGL & Perspective Tilt Intensity"
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                high3D
+                  ? "animate-pulse bg-emerald-400 shadow-[0_0_8px_#10b981]"
+                  : "bg-slate-400"
+              }`}
+            />
+            <span className="hidden sm:inline">
+              3D FX: {high3D ? "HIGH" : "SUBTLE"}
+            </span>
+            <span className="sm:hidden">3D</span>
+          </button>
 
+          {/* Printable Resume Trigger */}
+          <button
+            type="button"
+            onClick={onOpenResume}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/50 bg-gradient-to-r from-cyan-400/20 to-emerald-400/20 px-3 py-1.5 font-mono text-[11px] font-semibold text-cyan-100 shadow-[0_0_16px_rgba(0,240,255,0.16)] transition hover:border-cyan-300 hover:brightness-110"
+          >
+            <span>Resume</span>
+          </button>
+
+          {/* Command Palette */}
           <button
             type="button"
             onClick={onOpenCommand}
-            className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/25 bg-slate-900/70 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-cyan-400/60 hover:bg-cyan-950/40 hover:text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-400/50"
+            className="hidden items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-slate-900/70 px-2.5 py-1.5 font-mono text-xs text-slate-200 transition hover:border-cyan-400/60 hover:bg-cyan-950/40 hover:text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 sm:inline-flex"
             aria-label="Open quick command palette"
           >
             <span className="text-cyan-400">⌘</span>
-            <span className="hidden sm:inline">CMD</span>
             <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300">
-              ⌘K
+              K
             </kbd>
           </button>
 
+          {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-slate-900/70 text-slate-200 transition hover:border-cyan-400/40 md:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-slate-900/70 text-slate-200 transition hover:border-cyan-400/40 md:hidden"
             aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
           >

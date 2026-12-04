@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FEATURED_PROJECTS, ProjectItem } from "../data/portfolio";
 import { CornerReticles, SectionHeader } from "./HudPrimitives";
+import { TiltCard } from "./TiltCard";
 
 const FILTER_OPTIONS = [
   "All",
@@ -45,7 +46,7 @@ const ACCENT_MAP: Record<
   },
 };
 
-export function ProjectsSection() {
+export function ProjectsSection({ high3D = true }: { high3D?: boolean }) {
   const [filter, setFilter] = useState<ProjectFilter>("All");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null,
@@ -113,7 +114,7 @@ export function ProjectsSection() {
         </span>
       </div>
 
-      {/* Project Dossier Grid */}
+      {/* 3D Project Dossier Grid */}
       <div className="grid gap-6 md:grid-cols-2">
         {filteredProjects.map((project, index) => {
           const accent = ACCENT_MAP[project.accent];
@@ -123,87 +124,89 @@ export function ProjectsSection() {
               : "";
 
           return (
-            <article
+            <TiltCard
               key={project.id}
-              className={`hud-panel hud-panel-hover relative flex flex-col justify-between rounded-2xl p-6 sm:p-7 ${spanFull}`}
+              high3D={high3D}
+              onClick={() => setSelectedProject(project)}
+              className={`group flex cursor-pointer flex-col justify-between rounded-2xl p-6 sm:p-7 ${spanFull}`}
             >
               <CornerReticles color={accent.reticle} />
 
-              <div>
-                {/* Top Meta Row */}
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.18em] ${accent.badge}`}
-                  >
-                    <span className={`h-1.5 w-1.5 rounded-full ${accent.dot}`} />
-                    {project.code}
-                  </span>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.platforms.map((platform) => (
+              <div className="relative z-10 flex h-full flex-col justify-between">
+                <div>
+                  {/* Top Meta Row */}
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.18em] ${accent.badge}`}
+                    >
                       <span
-                        key={platform}
-                        className="rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-slate-300"
+                        className={`h-1.5 w-1.5 rounded-full ${accent.dot}`}
+                      />
+                      {project.code}
+                    </span>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.platforms.map((platform) => (
+                        <span
+                          key={platform}
+                          className="rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-slate-300"
+                        >
+                          {platform}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Title & Role with 3D Z-depth */}
+                  <h3 className="tilt-depth-sm font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white transition group-hover:text-cyan-200">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-cyan-200/90">
+                    {project.subtitle}
+                  </p>
+                  <p className="mt-1.5 font-mono text-xs text-slate-400">
+                    {project.role} • {project.company}
+                  </p>
+
+                  {/* Overview */}
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                    {project.overview}
+                  </p>
+
+                  {/* Key Contributions */}
+                  <ul className="mt-4 space-y-2 border-t border-white/10 pt-4">
+                    {project.contributions.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-300 sm:text-[13px]"
                       >
-                        {platform}
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400/80" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Footer Stack + Inspect Button */}
+                <div className="tilt-depth-sm mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-md border border-cyan-400/20 bg-cyan-950/30 px-2.5 py-1 font-mono text-[11px] text-cyan-200"
+                      >
+                        {tech}
                       </span>
                     ))}
                   </div>
+
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] text-slate-200 transition group-hover:border-cyan-400/50 group-hover:bg-cyan-400/15 group-hover:text-cyan-100">
+                    <span>Inspect</span>
+                    <span>↗</span>
+                  </span>
                 </div>
-
-                {/* Title & Role */}
-                <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white">
-                  {project.title}
-                </h3>
-                <p className="mt-1 text-sm font-medium text-cyan-200/90">
-                  {project.subtitle}
-                </p>
-                <p className="mt-1.5 font-mono text-xs text-slate-400">
-                  {project.role} • {project.company}
-                </p>
-
-                {/* Overview */}
-                <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                  {project.overview}
-                </p>
-
-                {/* Key Contributions */}
-                <ul className="mt-4 space-y-2 border-t border-white/10 pt-4">
-                  {project.contributions.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-300 sm:text-[13px]"
-                    >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400/80" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
-
-              {/* Footer Stack + Inspect Button */}
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-md border border-cyan-400/20 bg-cyan-950/30 px-2.5 py-1 font-mono text-[11px] text-cyan-200"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(project)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] text-slate-200 transition hover:border-cyan-400/50 hover:bg-cyan-400/15 hover:text-cyan-100"
-                >
-                  <span>Inspect</span>
-                  <span>↗</span>
-                </button>
-              </div>
-            </article>
+            </TiltCard>
           );
         })}
       </div>
@@ -304,7 +307,7 @@ export function ProjectsSection() {
                   {selectedProject.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-lg border border-cyan-400/25 bg-cyan-950/35 px-3 py-1 font-mono text-xs text-cyan-200"
+                      className="skill-pill rounded-lg border border-cyan-400/25 bg-cyan-950/35 px-3 py-1 font-mono text-xs text-cyan-200"
                     >
                       {tech}
                     </span>
