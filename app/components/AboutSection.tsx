@@ -1,88 +1,121 @@
-import { CORE_DOMAINS, PORTFOLIO_PROFILE } from "../data/portfolio";
-import { CornerReticles, SectionHeader } from "./HudPrimitives";
-import { TiltCard } from "./TiltCard";
+import { PORTFOLIO_PROFILE } from "../data/portfolio";
+import { RevealSection } from "./RevealSection";
 
-export function AboutSection({ high3D = true }: { high3D?: boolean }) {
+export function AboutSection() {
   return (
     <section
       id="about"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+      className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
-      <SectionHeader
-        code="SYS_01 // PROFILE"
-        title="About Me"
-        subtitle="Architecting clean, modular interfaces and bridging frontend systems with production REST APIs."
-      />
+      <RevealSection>
+        <div className="mb-10 flex flex-col gap-2">
+          <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--accent)] uppercase">
+            01 / About
+          </p>
+          <h2 className="text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+            Engineering Snapshot
+          </h2>
+        </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Narrative Panel */}
-        <TiltCard
-          high3D={high3D}
-          className="rounded-2xl p-6 sm:p-8 lg:col-span-6"
-        >
-          <CornerReticles />
-          <div className="relative z-10">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="font-mono text-[11px] tracking-[0.2em] text-cyan-300">
-                MISSION BRIEFING
-              </span>
-              <span className="font-mono text-[11px] text-slate-500">
-                4+ YEARS PRODUCTION
-              </span>
-            </div>
+        {/* 5-Tile Bento Grid */}
+        <div className="grid gap-4 md:grid-cols-6">
+          {/* Tile 1: Short Bio */}
+          <div className="surface-card p-6 sm:p-7 md:col-span-4">
+            <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--text-subtle)] uppercase">
+              Profile
+            </p>
+            <p className="mt-3 text-base leading-[1.65] text-[var(--text)]">
+              {PORTFOLIO_PROFILE.bioShort}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+              Specialized in modular component design, state management,
+              Razorpay integrations, live field-staff tracking, and debugging
+              Node.js, Python, and Laravel REST APIs.
+            </p>
+          </div>
 
-            <div className="space-y-4 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
-              <p>{PORTFOLIO_PROFILE.summaryPrimary}</p>
-              <p className="text-slate-300/90">
-                {PORTFOLIO_PROFILE.summarySecondary}
+          {/* Tile 2: Experience Stats with Context */}
+          <div className="surface-card flex flex-col justify-between p-6 md:col-span-2">
+            <div>
+              <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--text-subtle)] uppercase">
+                Track Record
               </p>
-            </div>
-
-            <div className="tilt-depth-sm mt-6 border-t border-white/10 pt-5">
-              <p className="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-slate-400 uppercase">
-                Target Roles &amp; Availability
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {PORTFOLIO_PROFILE.targetRoles.map((role) => (
-                  <span
-                    key={role}
-                    className="skill-pill rounded-lg border border-violet-400/25 bg-violet-950/30 px-3 py-1 font-mono text-xs text-violet-200"
-                  >
-                    {role}
-                  </span>
-                ))}
+              <div className="mt-3 text-4xl font-bold tracking-tight text-grad">
+                {PORTFOLIO_PROFILE.experienceYears}
               </div>
+              <p className="mt-1 text-sm font-medium text-[var(--text)]">
+                Software Engineering
+              </p>
+            </div>
+            <p className="mt-4 border-t border-[var(--border)] pt-3 text-sm text-[var(--text-muted)]">
+              7 shipped apps · 4 industries
+            </p>
+          </div>
+
+          {/* Tile 3: Currently */}
+          <div className="surface-card p-6 md:col-span-2">
+            <div className="flex items-center justify-between">
+              <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--accent-2)] uppercase">
+                Currently
+              </p>
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-[var(--accent-2)]"
+              />
+            </div>
+            <h3 className="mt-2.5 text-base font-semibold text-[var(--text)]">
+              {PORTFOLIO_PROFILE.nowRole}
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+              {PORTFOLIO_PROFILE.nowDetail}
+            </p>
+          </div>
+
+          {/* Tile 4: Core Stack Chips */}
+          <div className="surface-card p-6 md:col-span-2">
+            <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--text-subtle)] uppercase">
+              Core Stack
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[
+                "React.js",
+                "React Native",
+                "Angular",
+                "TypeScript",
+                "Redux",
+                "Node.js",
+                "Python",
+                "Razorpay",
+              ].map((item) => (
+                <span
+                  key={item}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs text-[var(--text)]"
+                >
+                  {item}
+                </span>
+              ))}
             </div>
           </div>
-        </TiltCard>
 
-        {/* 4 Domain Sector Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
-          {CORE_DOMAINS.map((domain) => (
-            <TiltCard
-              key={domain.code}
-              high3D={high3D}
-              className="flex flex-col justify-between rounded-2xl p-5"
-            >
-              <CornerReticles color="violet" />
-              <div className="relative z-10 flex h-full flex-col justify-between">
-                <div>
-                  <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-cyan-400">
-                    {domain.code}
-                  </div>
-                  <h3 className="tilt-depth-sm font-[family-name:var(--font-display)] text-lg font-semibold text-white">
-                    {domain.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-400 sm:text-[13px]">
-                    {domain.description}
-                  </p>
-                </div>
-                <div className="mt-4 h-px w-full bg-gradient-to-r from-cyan-400/30 to-transparent" />
-              </div>
-            </TiltCard>
-          ))}
+          {/* Tile 5: Location & Target Roles */}
+          <div className="surface-card flex flex-col justify-between p-6 md:col-span-2">
+            <div>
+              <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--text-subtle)] uppercase">
+                Location &amp; Mode
+              </p>
+              <p className="mt-2.5 text-base font-semibold text-[var(--text)]">
+                {PORTFOLIO_PROFILE.location}
+              </p>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                {PORTFOLIO_PROFILE.workModes}
+              </p>
+            </div>
+            <p className="mt-4 border-t border-[var(--border)] pt-3 font-mono text-xs text-[var(--text-muted)]">
+              Frontend • React Native • Full-Stack
+            </p>
+          </div>
         </div>
-      </div>
+      </RevealSection>
     </section>
   );
 }

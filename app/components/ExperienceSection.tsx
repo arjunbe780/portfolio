@@ -1,178 +1,267 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import {
+  CAREER_TRANSITION,
   EARLIER_EXPERIENCE,
   EDUCATION_DATA,
+  ExperienceItem,
   WORK_EXPERIENCE,
 } from "../data/portfolio";
-import { CornerReticles, SectionHeader } from "./HudPrimitives";
-import { TiltCard } from "./TiltCard";
+import { RevealSection } from "./RevealSection";
 
-export function ExperienceSection({ high3D = true }: { high3D?: boolean }) {
+function ExperienceCard({ item }: { item: ExperienceItem }) {
+  const [expanded, setExpanded] = useState(false);
+  const hasMore = item.highlights.length > 2;
+  const visibleBullets = expanded
+    ? item.highlights
+    : item.highlights.slice(0, 2);
+
+  return (
+    <div className="surface-card p-6 sm:p-7">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <div className="flex items-start gap-3.5">
+          {/* Company Monogram Avatar */}
+          <span
+            aria-hidden="true"
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border font-mono text-xs font-semibold ${
+              item.current
+                ? "border-[var(--accent-2)]/40 bg-[var(--accent-2-surface)] text-[var(--accent-2)]"
+                : "border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--accent)]"
+            }`}
+          >
+            {item.monogram}
+          </span>
+
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-lg font-semibold text-[var(--text)] sm:text-xl">
+                {item.role}
+              </h3>
+              {item.current ? (
+                <span className="rounded-full border border-[var(--accent-2)]/40 bg-[var(--accent-2-surface)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--accent-2)]">
+                  Current
+                </span>
+              ) : null}
+            </div>
+            <p className="mt-0.5 text-sm font-medium text-[var(--text-muted)]">
+              {item.company} • {item.location}
+            </p>
+          </div>
+        </div>
+
+        <span className="w-fit rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 font-mono text-xs text-[var(--text-muted)]">
+          {item.period}
+        </span>
+      </div>
+
+      <p className="mt-4 text-sm leading-relaxed text-[var(--text)]">
+        {item.summary}
+      </p>
+
+      <ul className="mt-4 space-y-2 border-t border-[var(--border)] pt-4">
+        {visibleBullets.map((bullet) => (
+          <li
+            key={bullet}
+            className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-muted)]"
+          >
+            <span
+              aria-hidden="true"
+              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
+            />
+            <span>{bullet}</span>
+          </li>
+        ))}
+      </ul>
+
+      {hasMore ? (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="focus-ring mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 font-mono text-xs font-medium text-[var(--accent)] transition hover:underline"
+        >
+          {expanded
+            ? "Show less"
+            : `Show ${item.highlights.length - 2} more highlights`}
+        </button>
+      ) : null}
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {item.tags.map((tag) => (
+          <span
+            key={tag}
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)]"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ExperienceSection() {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const [lineProgress, setLineProgress] = useState(0);
+
+  useEffect(() => {
+    const updateLine = () => {
+      const el = timelineRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const start = viewportHeight * 0.7;
+      const total = rect.height;
+      if (total <= 0) return;
+      const filled = Math.min(1, Math.max(0, (start - rect.top) / total));
+      setLineProgress(filled * 100);
+    };
+
+    updateLine();
+    window.addEventListener("scroll", updateLine, { passive: true });
+    window.addEventListener("resize", updateLine, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateLine);
+      window.removeEventListener("resize", updateLine);
+    };
+  }, []);
+
   return (
     <section
       id="experience"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+      className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
-      <SectionHeader
-        code="SYS_04 // CHRONOLOGY"
-        title="Work Experience & Education"
-        subtitle="Software engineering career trajectory across FinTech, Field-Service, Consumer Platforms, and foundational engineering."
-      />
+      <RevealSection>
+        <div className="mb-10 flex flex-col gap-2">
+          <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--accent)] uppercase">
+            03 / Experience
+          </p>
+          <h2 className="text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+            Career Timeline &amp; Education
+          </h2>
+        </div>
 
-      {/* Primary Software Engineering Circuit Timeline */}
-      <div className="relative space-y-6 pl-6 before:absolute before:bottom-4 before:left-[11px] before:top-4 before:w-px before:bg-gradient-to-b before:from-cyan-400/70 before:via-violet-500/50 before:to-transparent sm:pl-9">
-        {WORK_EXPERIENCE.map((exp) => (
-          <div key={exp.id} className="relative">
-            {/* Timeline Node Dot */}
-            <span
-              aria-hidden="true"
-              className={`absolute -left-6 top-7 flex h-5 w-5 items-center justify-center rounded-full border sm:-left-9 ${
-                exp.current
-                  ? "border-cyan-300 bg-cyan-950 shadow-[0_0_16px_rgba(0,240,255,0.65)]"
-                  : "border-violet-400/50 bg-slate-950"
-              }`}
-            >
+        {/* Vertical Timeline with Scroll-Progress Line */}
+        <div ref={timelineRef} className="relative space-y-6 pl-7 sm:pl-10">
+          {/* Track Line */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-4 left-2.5 top-4 w-0.5 bg-[var(--border)] sm:left-3.5"
+          />
+          {/* Animated Scroll Progress Fill */}
+          <div
+            aria-hidden="true"
+            className="absolute left-2.5 top-4 w-0.5 transition-[height] duration-100 sm:left-3.5"
+            style={{
+              height: `calc(${lineProgress}% - 1rem)`,
+              maxHeight: "calc(100% - 2rem)",
+              background: "var(--accent-grad)",
+            }}
+          />
+
+          {WORK_EXPERIENCE.map((item) => (
+            <div key={item.id} className="relative">
               <span
-                className={`h-2 w-2 rounded-full ${
-                  exp.current ? "bg-cyan-400" : "bg-violet-400"
+                aria-hidden="true"
+                className={`absolute -left-[23px] top-8 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--bg)] sm:-left-[31px] ${
+                  item.current
+                    ? "bg-[var(--accent-2)]"
+                    : "bg-[var(--accent)]"
                 }`}
               />
-            </span>
-
-            <TiltCard high3D={high3D} className="rounded-2xl p-6 sm:p-7">
-              <CornerReticles color={exp.current ? "cyan" : "violet"} />
-
-              <div className="relative z-10">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <div className="mb-1.5 flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-[10px] tracking-[0.2em] text-cyan-400">
-                        {exp.code}
-                      </span>
-                      {exp.current ? (
-                        <span className="rounded-full border border-emerald-400/40 bg-emerald-950/40 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                          ACTIVE ROLE
-                        </span>
-                      ) : null}
-                    </div>
-                    <h3 className="tilt-depth-sm font-[family-name:var(--font-display)] text-xl font-bold text-white sm:text-2xl">
-                      {exp.role}
-                    </h3>
-                    <p className="mt-0.5 text-sm font-medium text-cyan-200/90">
-                      {exp.company}{" "}
-                      <span className="text-slate-400">• {exp.location}</span>
-                    </p>
-                  </div>
-
-                  <div className="w-fit rounded-xl border border-white/10 bg-[#050a14] px-3.5 py-1.5 font-mono text-xs text-slate-300">
-                    {exp.period}
-                  </div>
-                </div>
-
-                <ul className="mt-4 space-y-2 border-t border-white/10 pt-4">
-                  {exp.highlights.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-300"
-                    >
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400/80" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="tilt-depth-sm mt-4 flex flex-wrap gap-1.5">
-                  {exp.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="skill-pill rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[11px] text-slate-300"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </TiltCard>
-          </div>
-        ))}
-      </div>
-
-      {/* Bottom Row: Earlier Engineering + Education & Languages */}
-      <div className="mt-10 grid gap-6 lg:grid-cols-2">
-        {/* Earlier Engineering Experience */}
-        <TiltCard high3D={high3D} className="rounded-2xl p-6">
-          <CornerReticles color="emerald" />
-          <div className="relative z-10">
-            <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-              <span className="font-mono text-[11px] tracking-[0.2em] text-emerald-300">
-                FOUNDATION // EARLIER ENGINEERING (CHENNAI)
-              </span>
+              <ExperienceCard item={item} />
             </div>
-            <div className="space-y-4">
-              {EARLIER_EXPERIENCE.map((item) => (
+          ))}
+
+          {/* Career Transition Note (Clarity between Electronics & Software) */}
+          <div className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute -left-[22px] top-6 h-3.5 w-3.5 rounded-full border-2 border-[var(--bg)] bg-[var(--border-strong)] sm:-left-[30px]"
+            />
+            <div className="surface-card p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-[var(--text)]">
+                  {CAREER_TRANSITION.label}
+                </span>
+                <span className="font-mono text-xs text-[var(--text-subtle)]">
+                  {CAREER_TRANSITION.period}
+                </span>
+              </div>
+              <p className="mt-1.5 text-sm text-[var(--text-muted)]">
+                {CAREER_TRANSITION.note}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact Earlier Career + Education Row */}
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <div className="surface-card p-6">
+            <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--text-subtle)] uppercase">
+              Earlier Engineering Career (Chennai)
+            </p>
+            <div className="mt-4 space-y-3">
+              {EARLIER_EXPERIENCE.map((role) => (
                 <div
-                  key={item.company}
-                  className="flex flex-col justify-between gap-2 rounded-xl border border-white/10 bg-[#050a14]/70 p-4 sm:flex-row sm:items-center"
+                  key={role.company}
+                  className="flex flex-col justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-4 sm:flex-row sm:items-center"
                 >
                   <div>
-                    <h4 className="font-[family-name:var(--font-display)] text-base font-semibold text-white">
-                      {item.role}
-                    </h4>
-                    <p className="text-xs text-slate-400">{item.company}</p>
+                    <h3 className="text-sm font-semibold text-[var(--text)]">
+                      {role.role}
+                    </h3>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {role.company}
+                    </p>
                   </div>
-                  <span className="w-fit rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-slate-300">
-                    {item.period}
+                  <span className="w-fit font-mono text-xs text-[var(--text-muted)]">
+                    {role.period}
                   </span>
                 </div>
               ))}
             </div>
           </div>
-        </TiltCard>
 
-        {/* Education & Languages */}
-        <TiltCard high3D={high3D} className="rounded-2xl p-6">
-          <CornerReticles color="cyan" />
-          <div className="relative z-10">
-            <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-              <span className="font-mono text-[11px] tracking-[0.2em] text-cyan-300">
-                ACADEMIC // EDUCATION &amp; LANGUAGES
-              </span>
-            </div>
-
-            <div className="rounded-xl border border-white/10 bg-[#050a14]/70 p-4">
+          <div className="surface-card p-6">
+            <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--text-subtle)] uppercase">
+              Education &amp; Languages
+            </p>
+            <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[10px] tracking-widest text-cyan-400">
-                  UNDERGRADUATE DEGREE
+                <span className="font-mono text-xs font-medium text-[var(--accent)]">
+                  B.E. Degree
                 </span>
-                <span className="font-mono text-[11px] text-slate-400">
+                <span className="font-mono text-xs text-[var(--text-muted)]">
                   {EDUCATION_DATA.period}
                 </span>
               </div>
-              <h4 className="mt-1.5 font-[family-name:var(--font-display)] text-base font-semibold text-white">
+              <h3 className="mt-1.5 text-sm font-semibold text-[var(--text)]">
                 {EDUCATION_DATA.degree}
-              </h4>
-              <p className="mt-1 text-xs text-slate-400">
+              </h3>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
                 {EDUCATION_DATA.institution}
               </p>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {EDUCATION_DATA.languages.map((lang) => (
                 <div
                   key={lang.name}
-                  className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3.5"
                 >
-                  <div className="font-[family-name:var(--font-display)] text-sm font-semibold text-white">
+                  <div className="text-sm font-semibold text-[var(--text)]">
                     {lang.name}
                   </div>
-                  <div className="mt-0.5 text-xs text-slate-400">
+                  <div className="mt-0.5 text-xs text-[var(--text-muted)]">
                     {lang.level}
                   </div>
                 </div>
               ))}
             </div>
           </div>
-        </TiltCard>
-      </div>
+        </div>
+      </RevealSection>
     </section>
   );
 }

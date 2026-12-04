@@ -2,18 +2,15 @@
 
 import { FormEvent, useState } from "react";
 import { PORTFOLIO_PROFILE } from "../data/portfolio";
-import { CornerReticles, SectionHeader, StatusPulse } from "./HudPrimitives";
-import { TiltCard } from "./TiltCard";
+import { RevealSection } from "./RevealSection";
 
 export function ContactSection({
   onCopy,
-  high3D = true,
 }: {
   onCopy: (label: string, value: string) => void;
-  high3D?: boolean;
 }) {
   const [senderName, setSenderName] = useState("");
-  const [subject, setSubject] = useState("Frontend / React Native Opportunity");
+  const [subject, setSubject] = useState("Frontend / React Native Role");
   const [message, setMessage] = useState("");
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -21,7 +18,7 @@ export function ContactSection({
     const bodyText = [
       senderName ? `From: ${senderName}` : "",
       "",
-      message || "Hi Arjunan, I'd like to connect regarding a role.",
+      message || "Hi Arjunan, I'd like to connect regarding an opportunity.",
     ]
       .filter(Boolean)
       .join("\n");
@@ -35,189 +32,160 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="mx-auto max-w-6xl px-4 pb-24 pt-16 sm:px-6 lg:px-8 lg:pt-20"
+      className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 pt-16 sm:px-6 lg:px-8 lg:pt-24"
     >
-      <SectionHeader
-        code="SYS_05 // UPLINK"
-        title="Get In Touch"
-        subtitle="Open to Frontend Developer (React.js / Angular), React Native Developer, and Frontend-Heavy Full-Stack roles."
-      />
-
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left Direct Channels */}
-        <TiltCard
-          high3D={high3D}
-          className="flex flex-col justify-between rounded-2xl p-6 sm:p-8 lg:col-span-5"
-        >
-          <CornerReticles />
-
-          <div className="relative z-10 flex h-full flex-col justify-between">
-            <div>
-              <div className="mb-5 flex items-center justify-between">
-                <StatusPulse label="CHENNAI • COIMBATORE • REMOTE" />
+      <RevealSection>
+        <div className="surface-card overflow-hidden p-6 sm:p-10">
+          <div className="grid gap-10 lg:grid-cols-12">
+            {/* Left Full-Width CTA Band */}
+            <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+              <div>
+                <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--accent)] uppercase">
+                  05 / Contact
+                </p>
+                <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+                  Let&apos;s build something reliable.
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
+                  Open to Frontend Developer (React.js / Angular), React Native
+                  Developer, and Frontend-Heavy Full-Stack roles in{" "}
+                  <strong className="text-[var(--text)]">
+                    Chennai, Coimbatore, or Remote
+                  </strong>
+                  .
+                </p>
               </div>
 
-              <h3 className="tilt-depth-sm font-[family-name:var(--font-display)] text-2xl font-bold text-white">
-                Direct Communication Channels
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                Reach out directly via email or phone, or initiate a structured
-                transmission using the quick composer.
-              </p>
-
-              <div className="mt-6 space-y-3">
-                {/* Email Channel */}
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#050a14]/80 p-4 transition hover:border-cyan-400/40">
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] tracking-widest text-cyan-400">
-                      EMAIL ADDRESS
-                    </div>
-                    <a
-                      href={`mailto:${PORTFOLIO_PROFILE.email}`}
-                      className="mt-0.5 block truncate text-sm font-medium text-white hover:text-cyan-200"
-                    >
-                      {PORTFOLIO_PROFILE.email}
-                    </a>
-                  </div>
+              {/* Action Buttons (Email, LinkedIn, GitHub, Call) */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2.5">
+                  <a
+                    href={`mailto:${PORTFOLIO_PROFILE.email}`}
+                    className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-slate-950 transition hover:brightness-110 active:scale-[0.97]"
+                    style={{ background: "var(--accent-grad)" }}
+                  >
+                    Email Me
+                  </a>
                   <button
                     type="button"
                     onClick={() => onCopy("Email", PORTFOLIO_PROFILE.email)}
-                    className="shrink-0 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 font-mono text-[11px] text-cyan-200 transition hover:bg-cyan-400/20"
+                    className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface-2)] px-4 py-2 font-mono text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)] active:scale-[0.97]"
                   >
-                    COPY
+                    Copy Email
                   </button>
+                  <a
+                    href={PORTFOLIO_PROFILE.phoneHref}
+                    className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 font-mono text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent-2)]"
+                  >
+                    Call {PORTFOLIO_PROFILE.phone}
+                  </a>
                 </div>
 
-                {/* Phone Channel */}
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#050a14]/80 p-4 transition hover:border-emerald-400/40">
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] tracking-widest text-emerald-400">
-                      PHONE / DIRECT
-                    </div>
-                    <a
-                      href={PORTFOLIO_PROFILE.phoneHref}
-                      className="mt-0.5 block text-sm font-medium text-white hover:text-emerald-200"
-                    >
-                      {PORTFOLIO_PROFILE.phone}
-                    </a>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onCopy("Phone", PORTFOLIO_PROFILE.phone)}
-                    className="shrink-0 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 font-mono text-[11px] text-emerald-200 transition hover:bg-emerald-400/20"
+                <div className="flex flex-wrap gap-2.5">
+                  <a
+                    href={PORTFOLIO_PROFILE.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-4 py-2 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
                   >
-                    COPY
-                  </button>
+                    <span>LinkedIn</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    href={PORTFOLIO_PROFILE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-4 py-2 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
+                  >
+                    <span>GitHub</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-3 border-t border-white/10 pt-5">
-              <a
-                href={PORTFOLIO_PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-center font-mono text-xs text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-200"
-              >
-                LinkedIn ↗
-              </a>
-              <a
-                href={PORTFOLIO_PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-center font-mono text-xs text-slate-200 transition hover:border-violet-400/50 hover:text-violet-200"
-              >
-                GitHub ↗
-              </a>
-            </div>
+            {/* Right Quick Message Composer */}
+            <form
+              onSubmit={handleSubmit}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/55 p-5 sm:p-6 lg:col-span-7"
+            >
+              <div className="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3">
+                <span className="font-mono text-xs font-semibold tracking-[0.06em] text-[var(--text)] uppercase">
+                  Quick Email Note
+                </span>
+                <span className="font-mono text-xs text-[var(--text-muted)]">
+                  {PORTFOLIO_PROFILE.email}
+                </span>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
+                  >
+                    Your Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                    placeholder="Recruiter / Hiring Manager"
+                    className="focus-ring min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] px-3.5 py-2 text-sm text-[var(--text)] placeholder-[var(--text-subtle)]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-subject"
+                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
+                  >
+                    Subject
+                  </label>
+                  <input
+                    id="contact-subject"
+                    type="text"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    className="focus-ring min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] px-3.5 py-2 text-sm text-[var(--text)]"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <label
+                  htmlFor="contact-message"
+                  className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share role details, project scope, or interview schedule..."
+                  className="focus-ring w-full resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder-[var(--text-subtle)]"
+                />
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-[var(--text-muted)]">
+                  Opens your default email client pre-addressed to Arjunan.
+                </p>
+                <button
+                  type="submit"
+                  className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-surface)] px-5 py-2 text-sm font-semibold text-[var(--accent)] transition hover:brightness-110 active:scale-[0.97]"
+                >
+                  <span>Send via Email</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </form>
           </div>
-        </TiltCard>
-
-        {/* Right Quick Mailto Transmission Form */}
-        <TiltCard
-          high3D={high3D}
-          maxTiltHigh={4.5}
-          className="rounded-2xl p-6 sm:p-8 lg:col-span-7"
-        >
-          <CornerReticles color="violet" />
-          <form onSubmit={handleSubmit} className="relative z-10">
-            <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-3.5">
-              <span className="font-mono text-[11px] tracking-[0.2em] text-violet-300">
-                MESSAGE COMPOSER // MAILTO DISPATCH
-              </span>
-              <span className="font-mono text-[10px] text-slate-500">
-                DIRECT CLIENT LAUNCH
-              </span>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="sender-name"
-                  className="mb-1.5 block font-mono text-[11px] tracking-wider text-slate-400 uppercase"
-                >
-                  Your Name
-                </label>
-                <input
-                  id="sender-name"
-                  type="text"
-                  value={senderName}
-                  onChange={(e) => setSenderName(e.target.value)}
-                  placeholder="Recruiter / Hiring Manager"
-                  className="w-full rounded-xl border border-white/10 bg-[#050a14] px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-cyan-400/60 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="sender-subject"
-                  className="mb-1.5 block font-mono text-[11px] tracking-wider text-slate-400 uppercase"
-                >
-                  Subject / Role
-                </label>
-                <input
-                  id="sender-subject"
-                  type="text"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#050a14] px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-cyan-400/60 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <label
-                htmlFor="sender-message"
-                className="mb-1.5 block font-mono text-[11px] tracking-wider text-slate-400 uppercase"
-              >
-                Message Payload
-              </label>
-              <textarea
-                id="sender-message"
-                rows={4}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Share role details, project scope, or interview availability..."
-                className="w-full resize-none rounded-xl border border-white/10 bg-[#050a14] px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-cyan-400/60 focus:outline-none"
-              />
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-              <p className="font-mono text-[11px] text-slate-500">
-                Opens your default email client pre-addressed to{" "}
-                <span className="text-slate-300">{PORTFOLIO_PROFILE.email}</span>
-              </p>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 rounded-xl border border-cyan-300/60 bg-cyan-400/15 px-5 py-2.5 font-mono text-xs font-semibold tracking-wider text-cyan-100 uppercase shadow-[0_0_24px_rgba(0,240,255,0.18)] transition hover:bg-cyan-400/25 hover:text-white"
-              >
-                <span>Launch Email Dispatch</span>
-                <span>→</span>
-              </button>
-            </div>
-          </form>
-        </TiltCard>
-      </div>
+        </div>
+      </RevealSection>
     </section>
   );
 }

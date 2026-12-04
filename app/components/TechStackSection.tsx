@@ -1,116 +1,135 @@
-"use client";
+import { ProficiencyLevel, SKILL_GROUPS } from "../data/portfolio";
+import { RevealSection } from "./RevealSection";
 
-import { useState } from "react";
-import { TECH_MODULES } from "../data/portfolio";
-import { CornerReticles, SectionHeader } from "./HudPrimitives";
-import { TiltCard } from "./TiltCard";
+const LEVEL_STYLES: Record<ProficiencyLevel, string> = {
+  Daily:
+    "border-[var(--accent)]/35 bg-[var(--accent-surface)] text-[var(--accent)]",
+  Comfortable:
+    "border-[var(--accent-2)]/35 bg-[var(--accent-2-surface)] text-[var(--accent-2)]",
+  Familiar:
+    "border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--text-muted)]",
+};
 
-type ModuleFilter = "all" | "frontend" | "backend" | "workflow";
+function GroupIcon({ id }: { id: string }) {
+  if (id === "frontend") {
+    return (
+      <svg
+        aria-hidden="true"
+        className="h-5 w-5 text-[var(--accent)]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
+        <rect x="3" y="4" width="18" height="14" rx="2" />
+        <path d="M8 20h8M12 18v2" />
+      </svg>
+    );
+  }
+  if (id === "mobile") {
+    return (
+      <svg
+        aria-hidden="true"
+        className="h-5 w-5 text-[var(--accent-2)]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
+        <rect x="7" y="2" width="10" height="20" rx="2" />
+        <path d="M11 18h2" />
+      </svg>
+    );
+  }
+  if (id === "backend") {
+    return (
+      <svg
+        aria-hidden="true"
+        className="h-5 w-5 text-[var(--accent)]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
+        <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13 4l-2 16" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5 text-[var(--accent-2)]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <ellipse cx="12" cy="5" rx="8" ry="3" />
+      <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+      <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
+    </svg>
+  );
+}
 
-export function TechStackSection({ high3D = true }: { high3D?: boolean }) {
-  const [activeTab, setActiveTab] = useState<ModuleFilter>("all");
-
-  const visibleModules =
-    activeTab === "all"
-      ? TECH_MODULES
-      : TECH_MODULES.filter((mod) => mod.id === activeTab);
-
+export function TechStackSection() {
   return (
     <section
-      id="stack"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+      id="skills"
+      className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
-      <SectionHeader
-        code="SYS_02 // CAPABILITIES"
-        title="Tech Stack"
-        subtitle="Modular frontend & mobile frameworks paired with full-stack API debugging and modern delivery workflows."
-      />
+      <RevealSection>
+        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--accent)] uppercase">
+              04 / Skills
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+              Technical Toolkit
+            </h2>
+          </div>
+          <p className="font-mono text-xs text-[var(--text-muted)]">
+            Proficiency: Daily • Comfortable • Familiar
+          </p>
+        </div>
 
-      {/* Filter Tabs */}
-      <div className="mb-8 flex flex-wrap gap-2">
-        {[
-          { id: "all", label: "All Systems" },
-          { id: "frontend", label: "Frontend & Mobile" },
-          { id: "backend", label: "Backend, DB & Payments" },
-          { id: "workflow", label: "Tools & Workflow" },
-        ].map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id as ModuleFilter)}
-              className={`rounded-xl border px-4 py-2 font-mono text-xs transition ${
-                isActive
-                  ? "border-cyan-400/60 bg-cyan-400/15 text-cyan-100 shadow-[0_0_20px_rgba(0,240,255,0.18)]"
-                  : "border-white/10 bg-white/[0.02] text-slate-400 hover:border-cyan-400/30 hover:text-slate-200"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Stack Modules Grid */}
-      <div
-        className={`grid gap-6 ${
-          visibleModules.length === 1
-            ? "grid-cols-1"
-            : "grid-cols-1 lg:grid-cols-3"
-        }`}
-      >
-        {visibleModules.map((mod) => (
-          <TiltCard
-            key={mod.id}
-            high3D={high3D}
-            className="flex flex-col rounded-2xl p-6"
-          >
-            <CornerReticles
-              color={
-                mod.id === "backend"
-                  ? "violet"
-                  : mod.id === "workflow"
-                    ? "emerald"
-                    : "cyan"
-              }
-            />
-
-            <div className="relative z-10 flex h-full flex-col">
-              <div className="mb-4 border-b border-white/10 pb-4">
-                <span className="font-mono text-[10px] tracking-[0.22em] text-cyan-400">
-                  {mod.code}
-                </span>
-                <h3 className="tilt-depth-sm mt-1 font-[family-name:var(--font-display)] text-xl font-semibold text-white">
-                  {mod.title}
-                </h3>
-                <p className="mt-1 text-xs text-slate-400">{mod.subtitle}</p>
+        <div className="grid gap-5 md:grid-cols-2">
+          {SKILL_GROUPS.map((group) => (
+            <div key={group.id} className="surface-card p-6">
+              <div className="flex items-start gap-3 border-b border-[var(--border)] pb-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)]">
+                  <GroupIcon id={group.id} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-[var(--text)]">
+                    {group.title}
+                  </h3>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    {group.subtitle}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex flex-1 flex-col gap-5">
-                {mod.groups.map((group) => (
-                  <div key={group.label}>
-                    <h4 className="mb-2.5 font-mono text-[11px] tracking-wider text-slate-400 uppercase">
-                      {group.label}
-                    </h4>
-                    <div className="tilt-depth-sm flex flex-wrap gap-2">
-                      {group.items.map((item) => (
-                        <span
-                          key={item}
-                          className="skill-pill inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#070d1a] px-2.5 py-1.5 text-xs font-medium text-slate-200"
-                        >
-                          <span className="h-1 w-1 rounded-full bg-cyan-400/80" />
-                          {item}
-                        </span>
-                      ))}
-                    </div>
+              <div className="mt-4 space-y-2.5">
+                {group.skills.map((skill) => (
+                  <div
+                    key={skill.name}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3.5 py-2.5"
+                  >
+                    <span className="text-sm font-medium text-[var(--text)]">
+                      {skill.name}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${LEVEL_STYLES[skill.level]}`}
+                    >
+                      {skill.level}
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
-          </TiltCard>
-        ))}
-      </div>
+          ))}
+        </div>
+      </RevealSection>
     </section>
   );
 }

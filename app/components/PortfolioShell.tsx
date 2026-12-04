@@ -6,37 +6,49 @@ import { AboutSection } from "./AboutSection";
 import { CommandPalette } from "./CommandPalette";
 import { ContactSection } from "./ContactSection";
 import { ExperienceSection } from "./ExperienceSection";
-import { FuturisticBackdrop } from "./FuturisticBackdrop";
 import { HeroSection } from "./HeroSection";
 import { HudNavbar } from "./HudNavbar";
 import { ProjectsSection } from "./ProjectsSection";
 import { ResumeModal } from "./ResumeModal";
+import { ScrollProgress } from "./ScrollProgress";
 import { TechStackSection } from "./TechStackSection";
 
 export function PortfolioShell() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [commandOpen, setCommandOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
-  const [high3D, setHigh3D] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
-  const handleCopy = useCallback(async (label: string, value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setToast(`${label} copied: ${value}`);
-    } catch {
-      setToast(`${label}: ${value}`);
-    }
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   }, []);
 
-  const handleToggle3D = useCallback(() => {
-    const next = !high3D;
-    setHigh3D(next);
-    setToast(
-      next
-        ? "3D Perspective & WebGL Parallax: High"
-        : "3D Perspective & WebGL Parallax: Subtle",
-    );
-  }, [high3D]);
+  const handleCopy = useCallback(async (label: string, value: string) => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(value);
+      copied = true;
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = value;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+      document.body.removeChild(textarea);
+    }
+    setToast(copied ? `${label} copied: ${value}` : `${label}: ${value}`);
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -56,59 +68,94 @@ export function PortfolioShell() {
   }, []);
 
   return (
-    <div className="relative min-h-screen font-sans text-slate-100">
-      <FuturisticBackdrop high3D={high3D} />
+    <div className="relative min-h-screen bg-[var(--bg)] font-sans text-[var(--text)]">
+      {/* Skip to content link for keyboard & screen-reader users */}
+      <a
+        href="#main-content"
+        className="focus-ring sr-only fixed left-4 top-4 z-50 rounded-xl bg-[var(--surface-1)] px-4 py-2 text-sm font-semibold text-[var(--text)] focus:not-sr-only"
+      >
+        Skip to content
+      </a>
+
+      <ScrollProgress />
+
       <HudNavbar
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         onOpenCommand={() => setCommandOpen(true)}
         onOpenResume={() => setResumeOpen(true)}
-        high3D={high3D}
-        onToggle3D={handleToggle3D}
       />
 
-      <main>
-        <HeroSection onCopy={handleCopy} high3D={high3D} />
-        <AboutSection high3D={high3D} />
-        <TechStackSection high3D={high3D} />
-        <ProjectsSection high3D={high3D} />
-        <ExperienceSection high3D={high3D} />
-        <ContactSection onCopy={handleCopy} high3D={high3D} />
+      <main id="main-content">
+        <HeroSection
+          theme={theme}
+          onCopyEmail={() => handleCopy("Email", PORTFOLIO_PROFILE.email)}
+          onOpenResume={() => setResumeOpen(true)}
+        />
+        <AboutSection />
+        <ProjectsSection />
+        <ExperienceSection />
+        <TechStackSection />
+        <ContactSection onCopy={handleCopy} />
       </main>
 
-      <footer className="border-t border-white/10 bg-[#03060b]/90 py-8">
+      <footer className="border-t border-[var(--border)] bg-[var(--surface-1)]/60 py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
-          <div className="font-mono text-xs text-slate-400">
-            <span className="text-cyan-400">&gt;_</span> {PORTFOLIO_PROFILE.name}{" "}
+          <p className="text-sm text-[var(--text-muted)]">
+            <strong className="font-semibold text-[var(--text)]">
+              {PORTFOLIO_PROFILE.name}
+            </strong>{" "}
             • {PORTFOLIO_PROFILE.title} • {PORTFOLIO_PROFILE.location}
-          </div>
-          <div className="flex items-center gap-4 font-mono text-xs text-slate-500">
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 font-mono text-xs text-[var(--text-muted)]">
+            <a
+              href={PORTFOLIO_PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="focus-ring rounded px-1 transition hover:text-[var(--accent)]"
+            >
+              GitHub
+            </a>
+            <a
+              href={PORTFOLIO_PROFILE.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="focus-ring rounded px-1 transition hover:text-[var(--accent)]"
+            >
+              LinkedIn
+            </a>
             <a
               href={`mailto:${PORTFOLIO_PROFILE.email}`}
-              className="transition hover:text-cyan-300"
+              className="focus-ring rounded px-1 transition hover:text-[var(--accent)]"
             >
               {PORTFOLIO_PROFILE.email}
             </a>
-            <span>•</span>
-            <span>{PORTFOLIO_PROFILE.phone}</span>
           </div>
         </div>
       </footer>
 
       <CommandPalette
         open={commandOpen}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onOpenResume={() => setResumeOpen(true)}
         onClose={() => setCommandOpen(false)}
         onCopy={handleCopy}
       />
 
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
 
-      {/* Clipboard & 3D FX Toast */}
+      {/* Accessible Live Region Toast */}
       {toast ? (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-xl border border-cyan-400/50 bg-[#060d19]/95 px-4 py-3 font-mono text-xs text-cyan-100 shadow-[0_12px_40px_rgba(0,240,255,0.22)] backdrop-blur-md"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] px-4 py-3 font-mono text-xs text-[var(--text)] shadow-xl"
         >
-          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full bg-[var(--accent-2)]"
+          />
           <span>{toast}</span>
         </div>
       ) : null}
