@@ -17,7 +17,8 @@ export function HeroSection({
       id="top"
       className="relative overflow-hidden border-b border-[var(--border)] pb-16 pt-12 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20"
     >
-      {/* Subtle CSS-only Aurora background */}
+      {/* Grid + Aurora background (global Matrix Rain sits behind the page) */}
+      <div aria-hidden="true" className="hero-grid" />
       <div aria-hidden="true" className="aurora-bg" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -84,6 +85,25 @@ export function HeroSection({
                 <span>{PORTFOLIO_PROFILE.email}</span>
               </button>
             </div>
+
+            {/* Quick Proof Stats */}
+            <dl className="grid max-w-lg grid-cols-3 gap-3 border-t border-[var(--border)] pt-5">
+              {[
+                { value: PORTFOLIO_PROFILE.experienceYears, label: "Experience" },
+                { value: "7", label: "Production Apps" },
+                { value: "4", label: "Industries" },
+              ].map((stat) => (
+                <div key={stat.label}>
+                  <dt className="sr-only">{stat.label}</dt>
+                  <dd className="text-xl font-bold tracking-tight text-[var(--text)] sm:text-2xl">
+                    {stat.value}
+                  </dd>
+                  <dd className="mt-0.5 font-mono text-[11px] tracking-[0.04em] text-[var(--text-subtle)] uppercase">
+                    {stat.label}
+                  </dd>
+                </div>
+              ))}
+            </dl>
 
             {/* Direct Social Proof Strip */}
             <div className="flex flex-wrap items-center gap-5 pt-1 text-sm text-[var(--text-muted)]">

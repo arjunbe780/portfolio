@@ -27,6 +27,7 @@ export function CommandPalette({
   onCopy: (label: string, value: string) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -168,9 +169,34 @@ export function CommandPalette({
     document.body.style.overflow = "hidden";
     inputRef.current?.focus();
 
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
+        return;
+      }
+      if (e.key === "ArrowDown" && filtered.length > 0) {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev + 1) % filtered.length);
+        return;
+      }
+      if (e.key === "ArrowUp" && filtered.length > 0) {
+        e.preventDefault();
+        setActiveIndex(
+          (prev) => (prev - 1 + filtered.length) % filtered.length,
+        );
+        return;
+      }
+      if (e.key === "Enter" && filtered.length > 0) {
+        e.preventDefault();
+        filtered[Math.min(activeIndex, filtered.length - 1)]?.perform();
         return;
       }
       if (e.key === "Tab" && dialogRef.current) {
@@ -192,10 +218,17 @@ export function CommandPalette({
 
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose]);
+  }, [open, onClose, filtered, activeIndex]);
+
+  useEffect(() => {
+    if (!open) return;
+    const activeEl = document.getElementById(
+      `command-option-${activeIndex}`,
+    );
+    activeEl?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, open]);
 
   if (!open) return null;
 
@@ -223,9 +256,19 @@ export function CommandPalette({
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveIndex(0);
+            }}
             placeholder="Jump to section, copy email, open résumé, or switch theme..."
             aria-label="Filter commands"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-list"
+            aria-autocomplete="list"
+            aria-activedescendant={
+              filtered.length > 0 ? `command-option-${activeIndex}` : undefined
+            }
             className="min-h-[44px] w-full bg-transparent text-sm text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none"
           />
           <button
@@ -237,31 +280,56 @@ export function CommandPalette({
           </button>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2">
+        <div
+          id="command-list"
+          role="listbox"
+          aria-label="Commands"
+          className="max-h-80 overflow-y-auto p-2"
+        >
           {filtered.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-[var(--text-muted)]">
               No matching commands found.
             </p>
           ) : (
-            filtered.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={item.perform}
-                className="focus-ring flex min-h-[44px] w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm text-[var(--text)] transition hover:bg-[var(--surface-2)]"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="rounded-md bg-[var(--surface-2)] px-2 py-0.5 font-mono text-xs text-[var(--accent)]">
-                    {item.category}
+            filtered.map((item, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <div
+                  key={item.id}
+                  id={`command-option-${index}`}
+                  role="option"
+                  aria-selected={isActive}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={item.perform}
+                  className={`flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm transition ${
+                    isActive
+                      ? "bg-[var(--accent-surface)] text-[var(--text)]"
+                      : "text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`rounded-md px-2 py-0.5 font-mono text-xs ${
+                        isActive
+                          ? "bg-[var(--surface-1)] text-[var(--accent)]"
+                          : "bg-[var(--surface-2)] text-[var(--accent)]"
+                      }`}
+                    >
+                      {item.category}
+                    </span>
+                    <span>{item.label}</span>
+                  </div>
+                  <span className="font-mono text-xs text-[var(--text-subtle)]">
+                    {item.hint}
                   </span>
-                  <span>{item.label}</span>
                 </div>
-                <span className="font-mono text-xs text-[var(--text-subtle)]">
-                  {item.hint}
-                </span>
-              </button>
-            ))
+              );
+            })
           )}
+        </div>
+        <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-2 font-mono text-[11px] text-[var(--text-subtle)]">
+          <span>↑↓ to navigate · ↵ to select</span>
+          <span>Esc to close</span>
         </div>
       </div>
     </div>

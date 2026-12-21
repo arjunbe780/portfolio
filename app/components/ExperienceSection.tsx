@@ -105,7 +105,10 @@ export function ExperienceSection() {
   const [lineProgress, setLineProgress] = useState(0);
 
   useEffect(() => {
+    let rafId = 0;
+
     const updateLine = () => {
+      rafId = 0;
       const el = timelineRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -117,12 +120,17 @@ export function ExperienceSection() {
       setLineProgress(filled * 100);
     };
 
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateLine);
+    };
+
     updateLine();
-    window.addEventListener("scroll", updateLine, { passive: true });
-    window.addEventListener("resize", updateLine, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
-      window.removeEventListener("scroll", updateLine);
-      window.removeEventListener("resize", updateLine);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, []);
 

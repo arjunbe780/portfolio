@@ -4,13 +4,20 @@ import { FormEvent, useState } from "react";
 import { PORTFOLIO_PROFILE } from "../data/portfolio";
 import { RevealSection } from "./RevealSection";
 
+const SUBJECT_PRESETS = [
+  "Frontend / React Native Role",
+  "Contract / Freelance",
+  "Interview Invitation",
+  "General Hello",
+];
+
 export function ContactSection({
   onCopy,
 }: {
   onCopy: (label: string, value: string) => void;
 }) {
   const [senderName, setSenderName] = useState("");
-  const [subject, setSubject] = useState("Frontend / React Native Role");
+  const [subject, setSubject] = useState(SUBJECT_PRESETS[0]);
   const [message, setMessage] = useState("");
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -118,6 +125,35 @@ export function ContactSection({
                 </span>
               </div>
 
+              {/* Quick Subject Presets */}
+              <div
+                role="group"
+                aria-label="Quick subject presets"
+                className="mb-4 flex flex-wrap items-center gap-2"
+              >
+                <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--text-subtle)] uppercase">
+                  Quick subject
+                </span>
+                {SUBJECT_PRESETS.map((preset) => {
+                  const active = subject === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSubject(preset)}
+                      className={`focus-ring min-h-[36px] rounded-full border px-3 py-1 font-mono text-xs font-medium transition ${
+                        active
+                          ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)]"
+                          : "border-[var(--border)] bg-[var(--surface-1)]/60 text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -163,11 +199,17 @@ export function ContactSection({
                 <textarea
                   id="contact-message"
                   rows={4}
+                  maxLength={600}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Share role details, project scope, or interview schedule..."
                   className="focus-ring w-full resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder-[var(--text-subtle)]"
                 />
+                <div className="mt-1.5 flex justify-end">
+                  <span className="font-mono text-[11px] text-[var(--text-subtle)]">
+                    {message.length} / 600
+                  </span>
+                </div>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

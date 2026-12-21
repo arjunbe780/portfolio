@@ -1,29 +1,57 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ProjectItem } from "../data/portfolio";
+import { FEATURED_PROJECTS, ProjectItem } from "../data/portfolio";
 import { ProjectMockup } from "./ProjectMockup";
 
 export function ProjectDrawer({
   project,
+  projectList = FEATURED_PROJECTS,
+  onSelectProject,
   onClose,
 }: {
   project: ProjectItem | null;
+  projectList?: ProjectItem[];
+  onSelectProject: (project: ProjectItem) => void;
   onClose: () => void;
 }) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const isOpen = project !== null;
 
   useEffect(() => {
-    if (!project) return;
+    if (!isOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeBtnRef.current?.focus();
 
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
+        return;
+      }
+
+      const targetTag = (e.target as HTMLElement | null)?.tagName;
+      const inField = targetTag === "INPUT" || targetTag === "TEXTAREA";
+      if (!inField && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        const list = projectList.length > 0 ? projectList : FEATURED_PROJECTS;
+        if (list.length > 1 && project) {
+          e.preventDefault();
+          const currentIndex = list.findIndex((p) => p.id === project.id);
+          const step = e.key === "ArrowRight" ? 1 : -1;
+          const next =
+            list[(currentIndex + step + list.length) % list.length];
+          if (next) onSelectProject(next);
+        }
         return;
       }
 
@@ -47,12 +75,19 @@ export function ProjectDrawer({
 
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [project, onClose]);
+  }, [isOpen, onClose, onSelectProject, project, projectList]);
 
   if (!project) return null;
+
+  const list = projectList.length > 0 ? projectList : FEATURED_PROJECTS;
+  const currentIndex = Math.max(
+    0,
+    list.findIndex((p) => p.id === project.id),
+  );
+  const prevProject = list[(currentIndex - 1 + list.length) % list.length];
+  const nextProject = list[(currentIndex + 1) % list.length];
 
   return (
     <div
@@ -174,6 +209,64 @@ export function ProjectDrawer({
             </p>
           </section>
         </div>
+
+        {/* Prev / Next Case Study Navigation */}
+        {list.length > 1 ? (
+          <div className="mt-8 border-t border-[var(--border)] pt-5">
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => prevProject && onSelectProject(prevProject)}
+                aria-label={`Previous project: ${prevProject?.title ?? ""}`}
+                className="focus-ring group flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3 py-2 text-left transition hover:border-[var(--accent)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="text-[var(--accent)] transition-transform group-hover:-translate-x-0.5"
+                >
+                  ←
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-mono text-[10px] tracking-[0.06em] text-[var(--text-subtle)] uppercase">
+                    Previous
+                  </span>
+                  <span className="block truncate text-xs font-semibold text-[var(--text)]">
+                    {prevProject?.title}
+                  </span>
+                </span>
+              </button>
+
+              <span className="shrink-0 font-mono text-xs text-[var(--text-subtle)]">
+                {currentIndex + 1} / {list.length}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => nextProject && onSelectProject(nextProject)}
+                aria-label={`Next project: ${nextProject?.title ?? ""}`}
+                className="focus-ring group flex min-h-[44px] min-w-0 flex-1 items-center justify-end gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3 py-2 text-right transition hover:border-[var(--accent)]"
+              >
+                <span className="min-w-0">
+                  <span className="block font-mono text-[10px] tracking-[0.06em] text-[var(--text-subtle)] uppercase">
+                    Next
+                  </span>
+                  <span className="block truncate text-xs font-semibold text-[var(--text)]">
+                    {nextProject?.title}
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="text-[var(--accent)] transition-transform group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </button>
+            </div>
+            <p className="mt-2 text-center font-mono text-[10px] text-[var(--text-subtle)]">
+              Tip: use ← → arrow keys to browse case studies
+            </p>
+          </div>
+        ) : null}
       </div>
     </div>
   );

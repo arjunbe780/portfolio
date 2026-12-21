@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { FEATURED_PROJECTS, ProjectItem } from "../data/portfolio";
 import { ProjectDrawer } from "./ProjectDrawer";
 import { ProjectMockup } from "./ProjectMockup";
@@ -23,12 +23,13 @@ function ProjectButtonCard({
 }: {
   project: ProjectItem;
   featuredWide: boolean;
-  onSelect: (trigger: HTMLButtonElement) => void;
+  onSelect: (trigger: HTMLElement) => void;
 }) {
-  const btnRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    const el = btnRef.current;
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = cardRef.current;
     if (!el) return;
     if (
       !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
@@ -44,8 +45,8 @@ function ProjectButtonCard({
   };
 
   const handlePointerLeave = () => {
-    if (btnRef.current) {
-      btnRef.current.style.transform = "";
+    if (cardRef.current) {
+      cardRef.current.style.transform = "";
     }
   };
 
@@ -53,17 +54,24 @@ function ProjectButtonCard({
   const extraCount = project.stack.length - visibleTags.length;
 
   return (
-    <button
-      ref={btnRef}
-      type="button"
-      aria-haspopup="dialog"
-      onClick={() => btnRef.current && onSelect(btnRef.current)}
+    <article
+      ref={cardRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`surface-card surface-card-interactive tilt-subtle focus-ring group flex flex-col justify-between p-5 text-left sm:p-6 ${
+      className={`surface-card surface-card-interactive tilt-subtle group relative flex flex-col justify-between p-5 text-left sm:p-6 ${
         featuredWide ? "md:col-span-2 md:grid md:grid-cols-12 md:gap-7" : ""
       }`}
     >
+      {/* Stretched button keeps heading semantics valid while the whole card stays clickable */}
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`Open ${project.title} case study`}
+        onClick={() => buttonRef.current && onSelect(buttonRef.current)}
+        className="focus-ring absolute inset-0 z-10 rounded-[var(--radius-md)]"
+      />
+
       {/* 16:10 Project Mockup */}
       <div className={featuredWide ? "md:col-span-6" : ""}>
         <ProjectMockup kind={project.mockup} />
@@ -126,7 +134,7 @@ function ProjectButtonCard({
           </div>
         </div>
       </div>
-    </button>
+    </article>
   );
 }
 
@@ -135,7 +143,7 @@ export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null,
   );
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   const filteredProjects = useMemo(() => {
     if (filter === "All") return FEATURED_PROJECTS;
@@ -151,7 +159,7 @@ export function ProjectsSection() {
     return FEATURED_PROJECTS.filter((p) => p.stack.includes(filter));
   }, [filter]);
 
-  const handleOpen = (project: ProjectItem, trigger: HTMLButtonElement) => {
+  const handleOpen = (project: ProjectItem, trigger: HTMLElement) => {
     triggerRef.current = trigger;
     setSelectedProject(project);
   };
@@ -161,27 +169,34 @@ export function ProjectsSection() {
     requestAnimationFrame(() => triggerRef.current?.focus());
   };
 
+  const handleSelectProject = useCallback((project: ProjectItem) => {
+    setSelectedProject(project);
+  }, []);
+
   return (
     <section
       id="projects"
       className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
       <RevealSection>
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--accent)] uppercase">
-              02 / Projects
-            </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
-              Featured Production Work
-            </h2>
-          </div>
+        <div className="mb-8">
+          <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--accent)] uppercase">
+            02 / Projects
+          </p>
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+            Featured Production Work
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+            Case studies from shipped FinTech, field-service, consumer, and
+            sports-tech products. Select any card to read the problem, role, and
+            outcome.
+          </p>
 
           {/* Filter Pills */}
           <div
             role="group"
             aria-label="Filter projects by stack"
-            className="flex flex-wrap gap-2"
+            className="mt-6 flex flex-wrap items-center gap-2"
           >
             {FILTER_OPTIONS.map((option) => {
               const active = filter === option;
@@ -189,6 +204,7 @@ export function ProjectsSection() {
                 <button
                   key={option}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setFilter(option)}
                   className={`focus-ring min-h-[44px] rounded-xl border px-3.5 py-2 font-mono text-xs font-medium transition ${
                     active
@@ -200,6 +216,12 @@ export function ProjectsSection() {
                 </button>
               );
             })}
+            <span
+              aria-live="polite"
+              className="ml-auto font-mono text-xs text-[var(--text-subtle)]"
+            >
+              {filteredProjects.length} of {FEATURED_PROJECTS.length} projects
+            </span>
           </div>
         </div>
 
@@ -216,7 +238,12 @@ export function ProjectsSection() {
         </div>
       </RevealSection>
 
-      <ProjectDrawer project={selectedProject} onClose={handleClose} />
+      <ProjectDrawer
+        project={selectedProject}
+        projectList={filteredProjects}
+        onSelectProject={handleSelectProject}
+        onClose={handleClose}
+      />
     </section>
   );
 }

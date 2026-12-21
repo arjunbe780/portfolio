@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore, useState } from "react";
 import { PORTFOLIO_PROFILE } from "../data/portfolio";
 import { AboutSection } from "./AboutSection";
 import { CommandPalette } from "./CommandPalette";
@@ -8,23 +8,63 @@ import { ContactSection } from "./ContactSection";
 import { ExperienceSection } from "./ExperienceSection";
 import { HeroSection } from "./HeroSection";
 import { HudNavbar } from "./HudNavbar";
+import { MatrixRain } from "./MatrixRain";
+import { PointerSpotlight } from "./PointerSpotlight";
 import { ProjectsSection } from "./ProjectsSection";
 import { ResumeModal } from "./ResumeModal";
 import { ScrollProgress } from "./ScrollProgress";
 import { TechStackSection } from "./TechStackSection";
 
+type Theme = "dark" | "light";
+
+const THEME_EVENT = "portfolio-theme-change";
+
+function subscribeToTheme(onChange: () => void) {
+  window.addEventListener(THEME_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(THEME_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function getThemeSnapshot(): Theme {
+  return document.documentElement.getAttribute("data-theme") === "light"
+    ? "light"
+    : "dark";
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "dark";
+}
+
 export function PortfolioShell() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const theme = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
   const [commandOpen, setCommandOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
-
   const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    const next: Theme =
+      document.documentElement.getAttribute("data-theme") === "light"
+        ? "dark"
+        : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      window.localStorage.setItem("theme", next);
+    } catch {
+      // Storage can be unavailable in private browsing; theme still applies.
+    }
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((meta) =>
+        meta.setAttribute("content", next === "dark" ? "#070A12" : "#F7F9FC"),
+      );
+    window.dispatchEvent(new Event(THEME_EVENT));
   }, []);
 
   const handleCopy = useCallback(async (label: string, value: string) => {
@@ -68,7 +108,10 @@ export function PortfolioShell() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg)] font-sans text-[var(--text)]">
+    <div className="relative min-h-screen overflow-x-clip bg-[var(--bg)] font-sans text-[var(--text)]">
+      {/* Site-wide Matrix binary rain background */}
+      <MatrixRain theme={theme} />
+
       {/* Skip to content link for keyboard & screen-reader users */}
       <a
         href="#main-content"
@@ -76,6 +119,8 @@ export function PortfolioShell() {
       >
         Skip to content
       </a>
+
+      <PointerSpotlight />
 
       <ScrollProgress />
 
@@ -86,7 +131,7 @@ export function PortfolioShell() {
         onOpenResume={() => setResumeOpen(true)}
       />
 
-      <main id="main-content">
+      <main id="main-content" className="relative z-10">
         <HeroSection
           theme={theme}
           onCopyEmail={() => handleCopy("Email", PORTFOLIO_PROFILE.email)}
@@ -99,7 +144,7 @@ export function PortfolioShell() {
         <ContactSection onCopy={handleCopy} />
       </main>
 
-      <footer className="border-t border-[var(--border)] bg-[var(--surface-1)]/60 py-8">
+      <footer className="relative z-10 border-t border-[var(--border)] bg-[var(--surface-1)]/60 py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <p className="text-sm text-[var(--text-muted)]">
             <strong className="font-semibold text-[var(--text)]">
@@ -108,6 +153,12 @@ export function PortfolioShell() {
             • {PORTFOLIO_PROFILE.title} • {PORTFOLIO_PROFILE.location}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 font-mono text-xs text-[var(--text-muted)]">
+            <a
+              href="#top"
+              className="focus-ring rounded px-1 transition hover:text-[var(--accent)]"
+            >
+              Back to top ↑
+            </a>
             <a
               href={PORTFOLIO_PROFILE.github}
               target="_blank"
@@ -134,14 +185,16 @@ export function PortfolioShell() {
         </div>
       </footer>
 
-      <CommandPalette
-        open={commandOpen}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onOpenResume={() => setResumeOpen(true)}
-        onClose={() => setCommandOpen(false)}
-        onCopy={handleCopy}
-      />
+      {commandOpen ? (
+        <CommandPalette
+          open
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onOpenResume={() => setResumeOpen(true)}
+          onClose={() => setCommandOpen(false)}
+          onCopy={handleCopy}
+        />
+      ) : null}
 
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
 

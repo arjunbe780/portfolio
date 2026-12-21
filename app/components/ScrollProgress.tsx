@@ -6,7 +6,10 @@ export function ScrollProgress() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
+    let rafId = 0;
+
     const update = () => {
+      rafId = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (max <= 0) {
         setProgress(0);
@@ -15,12 +18,17 @@ export function ScrollProgress() {
       setProgress(Math.min(100, Math.max(0, (window.scrollY / max) * 100)));
     };
 
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, []);
 
@@ -30,7 +38,7 @@ export function ScrollProgress() {
       className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent"
     >
       <div
-        className="h-full transition-[width] duration-75"
+        className="h-full"
         style={{
           width: `${progress}%`,
           background: "var(--accent-grad)",
