@@ -1,233 +1,173 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import { PORTFOLIO_PROFILE } from "../data/portfolio";
-import { RevealSection } from "./RevealSection";
+import { usePortfolio } from "./PortfolioProvider";
 
-const SUBJECT_PRESETS = [
-  "Frontend / React Native Role",
-  "Contract / Freelance",
-  "Interview Invitation",
-  "General Hello",
-];
-
-export function ContactSection({
-  onCopy,
-}: {
-  onCopy: (label: string, value: string) => void;
-}) {
+export function ContactSection() {
+  const { openHireModal, openResumeModal, copyToClipboard } = usePortfolio();
   const [senderName, setSenderName] = useState("");
-  const [subject, setSubject] = useState(SUBJECT_PRESETS[0]);
-  const [message, setMessage] = useState("");
+  const [senderSubject, setSenderSubject] = useState("");
+  const [senderMessage, setSenderMessage] = useState("");
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleQuickCompose = (e: React.FormEvent) => {
     e.preventDefault();
-    const bodyText = [
-      senderName ? `From: ${senderName}` : "",
-      "",
-      message || "Hi Arjunan, I'd like to connect regarding an opportunity.",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const mailtoUrl = `mailto:${PORTFOLIO_PROFILE.email}?subject=${encodeURIComponent(
-      subject,
-    )}&body=${encodeURIComponent(bodyText)}`;
-    window.location.href = mailtoUrl;
+    const subject = encodeURIComponent(
+      senderSubject.trim() ||
+        `Portfolio Inquiry from ${senderName.trim() || "Recruiter"}`,
+    );
+    const body = encodeURIComponent(
+      `Hi ${PORTFOLIO_PROFILE.firstName},\n\n${
+        senderMessage.trim() || "I would love to connect regarding an opportunity."
+      }\n\nBest regards,\n${senderName.trim() || ""}`,
+    );
+    window.location.href = `mailto:${PORTFOLIO_PROFILE.email}?subject=${subject}&body=${body}`;
   };
 
   return (
     <section
       id="contact"
-      className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 pt-16 sm:px-6 lg:px-8 lg:pt-24"
+      aria-labelledby="contactTitle"
+      className="relative z-[1] border-t border-[var(--line)] bg-[var(--background)] py-20 sm:py-28"
     >
-      <RevealSection>
-        <div className="surface-card overflow-hidden p-6 sm:p-10">
-          <div className="grid gap-10 lg:grid-cols-12">
-            {/* Left Full-Width CTA Band */}
-            <div className="flex flex-col justify-between gap-6 lg:col-span-5">
-              <div>
-                <p className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--accent)] uppercase">
-                  05 / Contact
-                </p>
-                <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
-                  Let&apos;s build something reliable.
-                </h2>
-                <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-                  Open to Frontend Developer (React.js / Angular), React Native
-                  Developer, and Frontend-Heavy Full-Stack roles in{" "}
-                  <strong className="text-[var(--text)]">
-                    Chennai, Coimbatore, or Remote
-                  </strong>
-                  .
-                </p>
-              </div>
-
-              {/* Action Buttons (Email, LinkedIn, GitHub, Call) */}
-              <div className="space-y-3">
-                <div className="flex flex-wrap gap-2.5">
-                  <a
-                    href={`mailto:${PORTFOLIO_PROFILE.email}`}
-                    className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-slate-950 transition hover:brightness-110 active:scale-[0.97]"
-                    style={{ background: "var(--accent-grad)" }}
-                  >
-                    Email Me
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => onCopy("Email", PORTFOLIO_PROFILE.email)}
-                    className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface-2)] px-4 py-2 font-mono text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)] active:scale-[0.97]"
-                  >
-                    Copy Email
-                  </button>
-                  <a
-                    href={PORTFOLIO_PROFILE.phoneHref}
-                    className="focus-ring inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 font-mono text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent-2)]"
-                  >
-                    Call {PORTFOLIO_PROFILE.phone}
-                  </a>
-                </div>
-
-                <div className="flex flex-wrap gap-2.5">
-                  <a
-                    href={PORTFOLIO_PROFILE.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-4 py-2 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
-                  >
-                    <span>LinkedIn</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    href={PORTFOLIO_PROFILE.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 px-4 py-2 text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)]"
-                  >
-                    <span>GitHub</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Quick Message Composer */}
-            <form
-              onSubmit={handleSubmit}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/55 p-5 sm:p-6 lg:col-span-7"
+      <div className="shell">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+          {/* Left Direct Channels */}
+          <div className="lg:col-span-6">
+            <p className="inline-flex items-center gap-2 font-mono text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[rgba(var(--fg-rgb),0.6)]">
+              <span className="h-[0.4rem] w-[0.4rem] rounded-full bg-[#7FB069]" />
+              <span>Direct Contact</span>
+            </p>
+            <h2
+              id="contactTitle"
+              className="mt-3 text-[2rem] font-semibold leading-[1.02] tracking-[-0.03em] text-[var(--foreground)] sm:text-[3rem]"
             >
-              <div className="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3">
-                <span className="font-mono text-xs font-semibold tracking-[0.06em] text-[var(--text)] uppercase">
-                  Quick Email Note
+              Let&apos;s build something reliable.
+            </h2>
+            <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[rgba(var(--fg-rgb),0.74)]">
+              Available for Frontend (React.js / Angular), React Native, and
+              frontend-heavy full-stack roles in{" "}
+              <strong className="font-semibold text-[var(--foreground)]">
+                Chennai, Coimbatore, or Remote
+              </strong>
+              .
+            </p>
+
+            <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => copyToClipboard("Email", PORTFOLIO_PROFILE.email)}
+                className="focus-ring flex flex-col items-start rounded-[1.25rem] border border-[var(--line)] bg-[var(--panel)] p-4 text-left transition-colors hover:border-[rgba(var(--fg-rgb),0.28)]"
+              >
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[rgba(var(--fg-rgb),0.58)]">
+                  Email (Click to copy)
                 </span>
-                <span className="font-mono text-xs text-[var(--text-muted)]">
+                <span className="mt-1 truncate text-sm font-semibold text-[var(--foreground)]">
                   {PORTFOLIO_PROFILE.email}
                 </span>
-              </div>
+              </button>
 
-              {/* Quick Subject Presets */}
-              <div
-                role="group"
-                aria-label="Quick subject presets"
-                className="mb-4 flex flex-wrap items-center gap-2"
+              <button
+                type="button"
+                onClick={() => copyToClipboard("Phone", PORTFOLIO_PROFILE.phone)}
+                className="focus-ring flex flex-col items-start rounded-[1.25rem] border border-[var(--line)] bg-[var(--panel)] p-4 text-left transition-colors hover:border-[rgba(var(--fg-rgb),0.28)]"
               >
-                <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--text-subtle)] uppercase">
-                  Quick subject
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[rgba(var(--fg-rgb),0.58)]">
+                  Phone (Click to copy)
                 </span>
-                {SUBJECT_PRESETS.map((preset) => {
-                  const active = subject === preset;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setSubject(preset)}
-                      className={`focus-ring min-h-[36px] rounded-full border px-3 py-1 font-mono text-xs font-medium transition ${
-                        active
-                          ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)]"
-                          : "border-[var(--border)] bg-[var(--surface-1)]/60 text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
-                      }`}
-                    >
-                      {preset}
-                    </button>
-                  );
-                })}
-              </div>
+                <span className="mt-1 text-sm font-semibold text-[var(--foreground)]">
+                  {PORTFOLIO_PROFILE.phone}
+                </span>
+              </button>
+            </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                  >
-                    Your Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    value={senderName}
-                    onChange={(e) => setSenderName(e.target.value)}
-                    placeholder="Recruiter / Hiring Manager"
-                    className="focus-ring min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] px-3.5 py-2 text-sm text-[var(--text)] placeholder-[var(--text-subtle)]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-subject"
-                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                  >
-                    Subject
-                  </label>
-                  <input
-                    id="contact-subject"
-                    type="text"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    className="focus-ring min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] px-3.5 py-2 text-sm text-[var(--text)]"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <label
-                  htmlFor="contact-message"
-                  className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                >
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={4}
-                  maxLength={600}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share role details, project scope, or interview schedule..."
-                  className="focus-ring w-full resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder-[var(--text-subtle)]"
-                />
-                <div className="mt-1.5 flex justify-end">
-                  <span className="font-mono text-[11px] text-[var(--text-subtle)]">
-                    {message.length} / 600
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={openHireModal}
+                className="pill pill--dark pill--arrow focus-ring"
+              >
+                <span className="pill__in">
+                  <span>Start 5-step brief</span>
+                  <span className="pill__badge" aria-hidden="true">
+                    →
                   </span>
-                </div>
-              </div>
+                </span>
+              </button>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-[var(--text-muted)]">
-                  Opens your default email client pre-addressed to Arjunan.
-                </p>
-                <button
-                  type="submit"
-                  className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-surface)] px-5 py-2 text-sm font-semibold text-[var(--accent)] transition hover:brightness-110 active:scale-[0.97]"
-                >
-                  <span>Send via Email</span>
-                  <span aria-hidden="true">→</span>
+              <button
+                type="button"
+                onClick={openResumeModal}
+                className="pill pill--outline focus-ring"
+              >
+                <span className="pill__in">
+                  <span>Print Résumé PDF</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Quick Email Composer */}
+          <form
+            onSubmit={handleQuickCompose}
+            className="rounded-[1.5rem] border border-[var(--line)] bg-[var(--panel)] p-6 sm:p-8 lg:col-span-6"
+          >
+            <h3 className="text-lg font-semibold text-[var(--foreground)]">
+              Send a quick note
+            </h3>
+            <p className="mt-1 text-xs text-[rgba(var(--fg-rgb),0.65)]">
+              Opens your default email client pre-addressed to{" "}
+              {PORTFOLIO_PROFILE.email}.
+            </p>
+
+            <div className="mt-5 space-y-3.5">
+              <label className="flex flex-col gap-1 text-xs font-medium text-[rgba(var(--fg-rgb),0.75)]">
+                <span>Your Name</span>
+                <input
+                  type="text"
+                  value={senderName}
+                  onChange={(e) => setSenderName(e.target.value)}
+                  placeholder="Recruiter or Hiring Manager"
+                  className="focus-ring rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--background)] px-3.5 py-2.5 text-sm text-[var(--foreground)]"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-xs font-medium text-[rgba(var(--fg-rgb),0.75)]">
+                <span>Subject</span>
+                <input
+                  type="text"
+                  value={senderSubject}
+                  onChange={(e) => setSenderSubject(e.target.value)}
+                  placeholder="Frontend / React Native Role"
+                  className="focus-ring rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--background)] px-3.5 py-2.5 text-sm text-[var(--foreground)]"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-xs font-medium text-[rgba(var(--fg-rgb),0.75)]">
+                <span>Message</span>
+                <textarea
+                  rows={4}
+                  value={senderMessage}
+                  onChange={(e) => setSenderMessage(e.target.value)}
+                  placeholder="Share role details, interview schedule, or project goals..."
+                  className="focus-ring rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--background)] px-3.5 py-2.5 text-sm text-[var(--foreground)]"
+                />
+              </label>
+
+              <div className="pt-1">
+                <button type="submit" className="pill pill--dark pill--arrow focus-ring">
+                  <span className="pill__in">
+                    <span>Compose email</span>
+                    <span className="pill__badge" aria-hidden="true">
+                      →
+                    </span>
+                  </span>
                 </button>
               </div>
-            </form>
-          </div>
+            </div>
+          </form>
         </div>
-      </RevealSection>
+      </div>
     </section>
   );
 }

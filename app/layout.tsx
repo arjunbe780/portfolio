@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Onest } from "next/font/google";
 import Script from "next/script";
+import { PortfolioProvider } from "./components/PortfolioProvider";
 import { PORTFOLIO_PROFILE } from "./data/portfolio";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const onest = Onest({
+  variable: "--font-onest",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -25,9 +27,9 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Arjunan E — Frontend & React Native Developer",
+  title: `${PORTFOLIO_PROFILE.name} — ${PORTFOLIO_PROFILE.title}`,
   description:
-    "Frontend & Cross-Platform Mobile Developer with 4.5+ years of experience building FinTech, Field-Service, Consumer, and Sports Tech apps in React.js, React Native, Angular, and TypeScript.",
+    "Frontend & Cross-Platform Mobile Developer with 4.5+ years of experience building FinTech ledgers, Field-Service apps, Consumer platforms, and Sports Tech in React.js, React Native, Angular, and TypeScript.",
   keywords: [
     "Arjunan E",
     "Frontend Developer",
@@ -39,8 +41,8 @@ export const metadata: Metadata = {
     "Coimbatore",
     "Remote",
   ],
-  authors: [{ name: "Arjunan E", url: "https://github.com/arjunbe780" }],
-  creator: "Arjunan E",
+  authors: [{ name: PORTFOLIO_PROFILE.name, url: PORTFOLIO_PROFILE.github }],
+  creator: PORTFOLIO_PROFILE.name,
   alternates: {
     canonical: "/",
   },
@@ -49,31 +51,31 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: "Arjunan E — Frontend & React Native Developer",
+    title: `${PORTFOLIO_PROFILE.name} — ${PORTFOLIO_PROFILE.title}`,
     description:
-      "4.5+ years building production web and cross-platform mobile applications with React.js, React Native, Angular, TypeScript, and REST APIs.",
+      "4.5+ years shipping production web and cross-platform mobile applications with React.js, React Native, Angular, TypeScript, and REST APIs.",
     type: "website",
     url: "/",
-    siteName: "Arjunan E — Portfolio",
+    siteName: `${PORTFOLIO_PROFILE.name} — Portfolio`,
     locale: "en_IN",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arjunan E — Frontend & React Native Developer",
+    title: `${PORTFOLIO_PROFILE.name} — ${PORTFOLIO_PROFILE.title}`,
     description:
       "Frontend & Cross-Platform Mobile Developer building FinTech, Field-Service, Consumer, and Sports Tech applications.",
   },
 };
 
 export const viewport: Viewport = {
-  colorScheme: "dark light",
+  colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#070A12" },
-    { media: "(prefers-color-scheme: light)", color: "#F7F9FC" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F5F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0E14" },
   ],
 };
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`;
+const themeInitScript = `(function(){try{var m=localStorage.getItem("portfolio-theme-mode");if(m==="dark"||(m!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.dataset.mode="dark";}}catch(e){}})();`;
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -93,6 +95,8 @@ const personJsonLd = {
     "Angular",
     "TypeScript",
     "Node.js",
+    "Python",
+    "Laravel",
     "REST APIs",
     "Razorpay",
   ],
@@ -103,11 +107,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${jetbrainsMono.variable} h-full scroll-smooth antialiased`}
+      className={`${onest.variable} ${jetbrainsMono.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full bg-[var(--bg)] text-[var(--text)] selection:bg-[var(--accent)]/25 selection:text-[var(--text)]">
+      <body className="min-h-full bg-[var(--background)] text-[var(--foreground)] selection:bg-[var(--accent-gold)]/25 selection:text-[var(--foreground)]">
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInitScript}
         </Script>
@@ -117,7 +121,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        {children}
+        <PortfolioProvider>{children}</PortfolioProvider>
       </body>
     </html>
   );

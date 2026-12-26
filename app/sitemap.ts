@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { DOOR_CATEGORIES } from "./data/portfolio";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
@@ -14,5 +15,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
+    ...DOOR_CATEGORIES.map((door) => ({
+      url: `${siteUrl}${door.route}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
   ];
 }

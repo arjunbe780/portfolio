@@ -18,36 +18,35 @@ export default async function Image() {
           height: "100%",
           display: "flex",
           position: "relative",
-          backgroundColor: "#070A12",
-          color: "#F1F5F9",
+          backgroundColor: "#F4F5F2",
+          color: "#0F1419",
           padding: "72px",
           fontFamily: "sans-serif",
           overflow: "hidden",
         }}
       >
-        {/* Ambient glows */}
         <div
           style={{
             position: "absolute",
-            top: -180,
-            left: -120,
+            top: -160,
+            right: -120,
             width: 560,
             height: 560,
             borderRadius: 9999,
             background:
-              "radial-gradient(circle, rgba(56,189,248,0.35) 0%, rgba(56,189,248,0) 70%)",
+              "radial-gradient(circle, rgba(29,78,216,0.18) 0%, rgba(29,78,216,0) 70%)",
           }}
         />
         <div
           style={{
             position: "absolute",
-            bottom: -200,
-            right: -80,
-            width: 620,
-            height: 620,
+            bottom: -180,
+            left: -100,
+            width: 520,
+            height: 520,
             borderRadius: 9999,
             background:
-              "radial-gradient(circle, rgba(52,211,153,0.28) 0%, rgba(52,211,153,0) 70%)",
+              "radial-gradient(circle, rgba(5,150,105,0.16) 0%, rgba(5,150,105,0) 70%)",
           }}
         />
 
@@ -61,19 +60,18 @@ export default async function Image() {
             position: "relative",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 64,
-                height: 64,
-                borderRadius: 18,
-                border: "1px solid rgba(56,189,248,0.45)",
-                backgroundColor: "rgba(56,189,248,0.14)",
-                color: "#38BDF8",
-                fontSize: 26,
+                width: 60,
+                height: 60,
+                borderRadius: 16,
+                backgroundColor: "#0F1419",
+                color: "#34D399",
+                fontSize: 24,
                 fontWeight: 700,
               }}
             >
@@ -83,14 +81,14 @@ export default async function Image() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: 12,
+                gap: 10,
                 padding: "10px 22px",
                 borderRadius: 9999,
-                border: "1px solid rgba(52,211,153,0.4)",
-                backgroundColor: "rgba(52,211,153,0.12)",
-                color: "#34D399",
-                fontSize: 20,
-                letterSpacing: 1,
+                border: "1px solid rgba(15,20,25,0.14)",
+                backgroundColor: "rgba(255,255,255,0.75)",
+                color: "#0F1419",
+                fontSize: 18,
+                fontWeight: 600,
               }}
             >
               <div
@@ -98,29 +96,29 @@ export default async function Image() {
                   width: 10,
                   height: 10,
                   borderRadius: 9999,
-                  backgroundColor: "#34D399",
+                  backgroundColor: "#059669",
                 }}
               />
               OPEN TO FRONTEND &amp; MOBILE ROLES
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div
               style={{
-                fontSize: 92,
+                fontSize: 90,
                 fontWeight: 700,
                 letterSpacing: -3,
-                lineHeight: 1,
+                lineHeight: 0.98,
               }}
             >
               {PORTFOLIO_PROFILE.name}
             </div>
-            <div style={{ fontSize: 38, fontWeight: 600, color: "#38BDF8" }}>
+            <div style={{ fontSize: 38, fontWeight: 600, color: "#1D4ED8" }}>
               {PORTFOLIO_PROFILE.title}
             </div>
-            <div style={{ fontSize: 24, color: "#A7B3C6", maxWidth: 900 }}>
-              React.js · React Native · Angular · TypeScript · Node.js · Python
+            <div style={{ fontSize: 24, color: "#52606D", maxWidth: 920 }}>
+              React.js · React Native · Angular · TypeScript · Node.js · Python · Laravel
             </div>
           </div>
 
@@ -128,7 +126,7 @@ export default async function Image() {
             style={{
               display: "flex",
               gap: 48,
-              borderTop: "1px solid rgba(148,163,184,0.2)",
+              borderTop: "1px solid rgba(15,20,25,0.14)",
               paddingTop: 28,
             }}
           >
@@ -139,7 +137,7 @@ export default async function Image() {
             ].map(([value, label]) => (
               <div key={label} style={{ display: "flex", flexDirection: "column" }}>
                 <div style={{ fontSize: 34, fontWeight: 700 }}>{value}</div>
-                <div style={{ fontSize: 16, color: "#8B98AE", letterSpacing: 1 }}>
+                <div style={{ fontSize: 15, color: "#52606D", letterSpacing: 1 }}>
                   {label.toUpperCase()}
                 </div>
               </div>
@@ -150,7 +148,7 @@ export default async function Image() {
                 display: "flex",
                 alignItems: "center",
                 fontSize: 18,
-                color: "#A7B3C6",
+                color: "#52606D",
               }}
             >
               {PORTFOLIO_PROFILE.location}

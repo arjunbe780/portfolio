@@ -1,5 +1,5 @@
-import { PortfolioShell } from "./components/PortfolioShell";
+import { HomeClient } from "./components/HomeClient";
 
-export default function Home() {
-  return <PortfolioShell />;
+export default function HomePage() {
+  return <HomeClient />;
 }

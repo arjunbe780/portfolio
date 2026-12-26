@@ -48,8 +48,7 @@ export function ProjectDrawer({
           e.preventDefault();
           const currentIndex = list.findIndex((p) => p.id === project.id);
           const step = e.key === "ArrowRight" ? 1 : -1;
-          const next =
-            list[(currentIndex + step + list.length) % list.length];
+          const next = list[(currentIndex + step + list.length) % list.length];
           if (next) onSelectProject(next);
         }
         return;
@@ -91,7 +90,7 @@ export function ProjectDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-[115] flex justify-end bg-black/70 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-project-title"
@@ -99,22 +98,22 @@ export function ProjectDrawer({
     >
       <div
         ref={drawerRef}
-        className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-[var(--border-strong)] bg-[var(--surface-1)] p-6 shadow-2xl sm:p-8"
+        className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-[var(--line)] bg-[var(--panel)] p-6 text-[var(--foreground)] shadow-2xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] pb-5">
           <div>
-            <span className="inline-block rounded-full border border-[var(--accent)]/30 bg-[var(--accent-surface)] px-3 py-1 font-mono text-xs font-medium text-[var(--accent)]">
+            <span className="inline-block rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-xs font-medium text-[var(--dinfo-accent)]">
               {project.category}
             </span>
             <h3
               id="drawer-project-title"
-              className="mt-3 text-2xl font-bold tracking-tight text-[var(--text)]"
+              className="mt-3 text-2xl font-bold tracking-tight text-[var(--foreground)]"
             >
               {project.title}
             </h3>
-            <p className="mt-1 text-sm font-medium text-[var(--text-muted)]">
+            <p className="mt-1 text-sm font-medium text-[rgba(var(--fg-rgb),0.72)]">
               {project.subtitle} • {project.company}
             </p>
           </div>
@@ -123,52 +122,51 @@ export function ProjectDrawer({
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--border-strong)]"
             aria-label="Close case study drawer"
+            className="focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--background)] px-3 font-mono text-xs text-[var(--foreground)] hover:bg-[var(--surface)]"
           >
             Esc
           </button>
         </div>
 
-        {/* Visual Mockup */}
-        <div className="mt-6">
-          <ProjectMockup kind={project.mockup} />
-        </div>
-
-        {/* Case Study Structure: Problem -> Role -> Built -> Stack -> Impact */}
+        {/* Body */}
         <div className="mt-6 space-y-6">
-          <section>
-            <h4 className="font-mono text-xs font-semibold tracking-[0.08em] text-[var(--accent)] uppercase">
-              Problem
+          <ProjectMockup kind={project.mockup} />
+
+          {/* Problem */}
+          <section aria-label="Problem">
+            <h4 className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--dinfo-accent)] uppercase">
+              01 / Problem
             </h4>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+            <p className="mt-2 text-sm leading-relaxed text-[rgba(var(--fg-rgb),0.78)]">
               {project.problem}
             </p>
           </section>
 
-          <section>
-            <h4 className="font-mono text-xs font-semibold tracking-[0.08em] text-[var(--accent)] uppercase">
-              My Role
+          {/* My Role */}
+          <section aria-label="My Role">
+            <h4 className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--dinfo-accent)] uppercase">
+              02 / My Role
             </h4>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-              <strong className="text-[var(--text)]">{project.role}</strong> —{" "}
-              {project.roleSummary}
+            <p className="mt-2 text-sm leading-relaxed text-[var(--foreground)]">
+              {project.role} — {project.roleSummary}
             </p>
           </section>
 
-          <section>
-            <h4 className="font-mono text-xs font-semibold tracking-[0.08em] text-[var(--accent)] uppercase">
-              What I Built
+          {/* What I Built */}
+          <section aria-label="What I Built">
+            <h4 className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--dinfo-accent)] uppercase">
+              03 / What I Built
             </h4>
-            <ul className="mt-2 space-y-2.5">
+            <ul className="mt-2.5 space-y-2">
               {project.contributions.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-3.5 text-sm leading-relaxed text-[var(--text)]"
+                  className="flex items-start gap-2.5 text-sm leading-relaxed text-[rgba(var(--fg-rgb),0.82)]"
                 >
                   <span
                     aria-hidden="true"
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--foreground)]"
                   />
                   <span>{item}</span>
                 </li>
@@ -176,97 +174,69 @@ export function ProjectDrawer({
             </ul>
           </section>
 
-          <section>
-            <h4 className="font-mono text-xs font-semibold tracking-[0.08em] text-[var(--accent)] uppercase">
-              Stack &amp; Platforms
+          {/* Stack & Platforms */}
+          <section aria-label="Stack and Platforms">
+            <h4 className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--dinfo-accent)] uppercase">
+              04 / Stack &amp; Platforms
             </h4>
             <div className="mt-2.5 flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-xs text-[var(--text)]"
-                >
-                  {tech}
-                </span>
-              ))}
               {project.platforms.map((platform) => (
                 <span
                   key={platform}
-                  className="rounded-lg border border-[var(--accent-2)]/30 bg-[var(--accent-2-surface)] px-3 py-1 font-mono text-xs text-[var(--accent-2)]"
+                  className="rounded-lg border border-[var(--line)] bg-[var(--btn-bg)] px-2.5 py-1 font-mono text-xs font-medium text-[var(--btn-fg)]"
                 >
                   {platform}
+                </span>
+              ))}
+              {project.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-lg border border-[var(--line)] bg-[var(--background)] px-2.5 py-1 font-mono text-xs text-[rgba(var(--fg-rgb),0.8)]"
+                >
+                  {tech}
                 </span>
               ))}
             </div>
           </section>
 
-          <section className="rounded-2xl border border-[var(--accent-2)]/30 bg-[var(--accent-2-surface)] p-4">
-            <h4 className="font-mono text-xs font-semibold tracking-[0.08em] text-[var(--accent-2)] uppercase">
-              Result / Impact
+          {/* Result / Impact */}
+          <section
+            aria-label="Result and Impact"
+            className="rounded-xl border border-[var(--line)] bg-[var(--background)] p-4"
+          >
+            <h4 className="font-mono text-xs font-medium tracking-[0.08em] text-[var(--accent-2)] uppercase">
+              05 / Result &amp; Impact
             </h4>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text)]">
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--foreground)]">
               {project.impact}
             </p>
           </section>
         </div>
 
-        {/* Prev / Next Case Study Navigation */}
-        {list.length > 1 ? (
-          <div className="mt-8 border-t border-[var(--border)] pt-5">
-            <div className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => prevProject && onSelectProject(prevProject)}
-                aria-label={`Previous project: ${prevProject?.title ?? ""}`}
-                className="focus-ring group flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3 py-2 text-left transition hover:border-[var(--accent)]"
-              >
-                <span
-                  aria-hidden="true"
-                  className="text-[var(--accent)] transition-transform group-hover:-translate-x-0.5"
-                >
-                  ←
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-mono text-[10px] tracking-[0.06em] text-[var(--text-subtle)] uppercase">
-                    Previous
-                  </span>
-                  <span className="block truncate text-xs font-semibold text-[var(--text)]">
-                    {prevProject?.title}
-                  </span>
-                </span>
-              </button>
+        {/* Drawer Navigation Footer */}
+        <div className="mt-8 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-5">
+          <button
+            type="button"
+            onClick={() => onSelectProject(prevProject)}
+            className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--background)] px-4 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--surface)]"
+          >
+            <span aria-hidden="true">←</span>
+            <span className="truncate max-w-[120px]">{prevProject.title}</span>
+          </button>
 
-              <span className="shrink-0 font-mono text-xs text-[var(--text-subtle)]">
-                {currentIndex + 1} / {list.length}
-              </span>
+          <span className="tnum font-mono text-xs text-[rgba(var(--fg-rgb),0.58)]">
+            {currentIndex + 1} / {list.length}
+          </span>
 
-              <button
-                type="button"
-                onClick={() => nextProject && onSelectProject(nextProject)}
-                aria-label={`Next project: ${nextProject?.title ?? ""}`}
-                className="focus-ring group flex min-h-[44px] min-w-0 flex-1 items-center justify-end gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3 py-2 text-right transition hover:border-[var(--accent)]"
-              >
-                <span className="min-w-0">
-                  <span className="block font-mono text-[10px] tracking-[0.06em] text-[var(--text-subtle)] uppercase">
-                    Next
-                  </span>
-                  <span className="block truncate text-xs font-semibold text-[var(--text)]">
-                    {nextProject?.title}
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="text-[var(--accent)] transition-transform group-hover:translate-x-0.5"
-                >
-                  →
-                </span>
-              </button>
-            </div>
-            <p className="mt-2 text-center font-mono text-[10px] text-[var(--text-subtle)]">
-              Tip: use ← → arrow keys to browse case studies
-            </p>
-          </div>
-        ) : null}
+          <button
+            type="button"
+            onClick={() => onSelectProject(nextProject)}
+            className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--background)] px-4 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--surface)]"
+          >
+            <span className="truncate max-w-[120px]">{nextProject.title}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </div>
     </div>
   );
